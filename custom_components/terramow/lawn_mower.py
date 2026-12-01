@@ -19,6 +19,7 @@ from homeassistant.components.lawn_mower.const import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.core import callback as hass_callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -46,6 +47,7 @@ from .const import (
 from .feedback import TerraMowFeedback
 from .mqtt_connection import MqttConnection
 from .schedule import TerraMowSchedule
+from .wear_forecast import WearForecastHistory
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -240,6 +242,9 @@ async def async_setup_entry(
     # 创建实体
     entity = TerraMowLawnMowerEntity(basic_data, hass)
 
+    # 历史先于 MQTT 接收恢复，避免旧记录覆盖先到的新样本。
+    await entity.wear_history.async_restore()
+
     # 添加实体
     async_add_entities([entity])
 
@@ -336,6 +341,9 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
         self.back_to_station_reason = BackToStationReason.BACK_TO_STATION_REASON_NONE
         self.feedback = TerraMowFeedback(self)
         self.schedule = TerraMowSchedule(self)
+        # 两个预测实体共享观察记录；实体禁用后设备采样仍继续。
+        self.wear_history = WearForecastHistory(hass, basic_data.stable_id)
+        self.wear_forecast_signal = f"terramow_{basic_data.stable_id}_wear_forecast"
 
         self.cmd_seq = random.randint(0, 0xFFFFFFFF)  # 生成随机的指令序号
         self._seq_lock = threading.Lock()  # MQTT 线程和 HA 控制服务共用序号。
@@ -613,7 +621,7 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
             _LOGGER.error("Invalid JSON payload for dp_124: %s", payload)
 
     async def on_base_station_time(self, payload: str):
-        """Handle base station time updates (dp_125)."""
+        """接收 dp_125，更新基站观察历史并保留设备重置确认。"""
         _LOGGER.debug("Raw base station time payload: %s", payload)
         try:
             data = json.loads(payload)
@@ -621,11 +629,16 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
             _LOGGER.info("Base station time updated: %s", data)
         except json.JSONDecodeError:
             _LOGGER.error("Invalid JSON payload for dp_125: %s", payload)
+            self.wear_history.invalidate_current("base_station")
+            async_dispatcher_send(self.hass, self.wear_forecast_signal)
             return
+        # 先更新预测输入，再通知实体；计数回退只更新观察窗口，不发送重置命令。
+        self.wear_history.note_sample("base_station", data)
         self._confirm_counter_reset(BASE_STATION_TIME_DP, data)
+        async_dispatcher_send(self.hass, self.wear_forecast_signal)
 
     async def on_blade_time(self, payload: str):
-        """Handle blade time updates (dp_126)."""
+        """接收 dp_126，更新刀片观察历史并保留设备重置确认。"""
         _LOGGER.debug("Raw blade time payload: %s", payload)
         try:
             data = json.loads(payload)
@@ -633,8 +646,13 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
             _LOGGER.info("Blade time updated: %s", data)
         except json.JSONDecodeError:
             _LOGGER.error("Invalid JSON payload for dp_126: %s", payload)
+            self.wear_history.invalidate_current("blade")
+            async_dispatcher_send(self.hass, self.wear_forecast_signal)
             return
+        # 先更新预测输入，再通知实体；计数回退只更新观察窗口，不发送重置命令。
+        self.wear_history.note_sample("blade", data)
         self._confirm_counter_reset(BLADE_TIME_DP, data)
+        async_dispatcher_send(self.hass, self.wear_forecast_signal)
 
     async def on_schedule_data(self, payload: str):
         """Handle schedule data updates (dp_138)."""
@@ -857,10 +875,17 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
             facade.attach(None)
         await connection.async_close()
 
+    @hass_callback
+    def _reset_wear_current(self) -> None:
+        """在 HA 事件循环撤销旧连接读数，随后刷新在线/未知状态。"""
+        self.wear_history.clear_current()
+        async_dispatcher_send(self.hass, self.wear_forecast_signal)
+
     def on_mqtt_connect(self, client, _userdata, _flags, rc):  # type: ignore[misc]
         """Callback when connected to MQTT Broker."""
         # MQTT 回调来自后台线程；先确定可用性，避免告警刷新先执行并停在不可用。
         self.mqtt_connected = rc == 0
+        self.hass.add_job(self._reset_wear_current)
         self.hass.add_job(self.feedback.reset_fault_snapshot)
         self.hass.add_job(self.schedule.reset_connection)
         if rc == 0:
@@ -890,6 +915,7 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
     def on_mqtt_disconnect(self, _client, _userdata, rc):  # type: ignore[misc]
         """Callback when disconnected from MQTT Broker."""
         self.mqtt_connected = False
+        self.hass.add_job(self._reset_wear_current)
         # 地图缓存清空；电池报告仅标为过期，避免改变已有电池属性。
         self._map_status = {}
         self._battery_status_fresh = False
@@ -1755,25 +1781,27 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
         )
 
     async def async_will_remove_from_hass(self):
-        """Clean up resources when the entity is removed."""
-        _LOGGER.info("Stopping MQTT client")
-        self.feedback.disconnected()
-        self.schedule.reset_connection()
-        self._reset_map_retry()
-        self._reset_path_retry()
-        self._reset_history_path_retry()
-        self._reset_pending_meta()
-        task = self._mqtt_task
-        self._mqtt_task = None
-        if task is not None:
-            # Cancelling runs the connection's close path (DISCONNECT, pending
-            # operations cancelled, socket released). Await it so a
-            # reload/reconfigure never leaves a half-open connection or a
-            # still-reconnecting task behind.
-            task.cancel()
-            with contextlib.suppress(asyncio.CancelledError):
-                await task
-        await self.schedule.history.async_flush()
+        """卸载时先封闭预测采样，再完成连接与日程历史收尾。"""
+        # 先关闭预测采样，已排队的报告也不能在保存期间重开定时器。
+        try:
+            await self.wear_history.async_close()
+        finally:
+            _LOGGER.info("Stopping MQTT client")
+            self.feedback.disconnected()
+            self.schedule.reset_connection()
+            self._reset_map_retry()
+            self._reset_path_retry()
+            self._reset_history_path_retry()
+            self._reset_pending_meta()
+            task = self._mqtt_task
+            self._mqtt_task = None
+            if task is not None:
+                # 取消后等待连接关闭，释放待处理操作和套接字，
+                # 避免重载/重配置残留半开连接或仍在重连的任务。
+                task.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await task
+            await self.schedule.history.async_flush()
 
     def _request_compatibility_info(self):
         """Request version compatibility information."""

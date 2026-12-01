@@ -66,6 +66,12 @@
             }
         },
         "sensor": {
+            "blade_service_forecast": {
+                "name": "Odhadované datum údržby nožů"
+            },
+            "base_station_service_forecast": {
+                "name": "Odhadované datum údržby nabíjecí stanice"
+            },
             "last_event": {
                 "name": "Poslední událost"
             },

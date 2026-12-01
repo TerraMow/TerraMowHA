@@ -30,6 +30,7 @@ from .const import (
     CompatibilityStatus,
 )
 from .schedule_history import history_store
+from .wear_forecast import wear_store
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -280,8 +281,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Remove local appointment dates when the integration is deleted."""
+    """删除配置项时清理该稳定身份的日程与维护观察记录。"""
     stable_id = entry.data.get(
         CONF_IDENTITY_KEY, entry.unique_id or entry.data[CONF_HOST]
     )
-    await history_store(hass, stable_id).async_remove()
+    try:
+        await history_store(hass, stable_id).async_remove()
+    finally:
+        await wear_store(hass, stable_id).async_remove()

@@ -66,6 +66,12 @@
             }
         },
         "sensor": {
+            "blade_service_forecast": {
+                "name": "Procijenjeni datum održavanja noževa"
+            },
+            "base_station_service_forecast": {
+                "name": "Procijenjeni datum održavanja bazne stanice"
+            },
             "last_event": {
                 "name": "Posljednji događaj"
             },

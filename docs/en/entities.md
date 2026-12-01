@@ -123,6 +123,32 @@ recommended cycle, and whether maintenance is due (`needs_maintenance`). **Next
 Scheduled Start** shows the start time (HH:MM) of the next scheduled mowing and is
 unknown when there is no schedule.
 
+**Blade service due** and **Base station service due** estimate a maintenance
+date from the observed usage rate of DP126 and DP125. The periods are 14400
+blade-use minutes (240 hours) and 43200 base-station-use minutes. These are
+usage thresholds, not a fixed number of calendar days after installation.
+
+Both timestamp sensors stay unknown until at least 24 hours have been observed
+and the counter has increased. They also show unknown without a valid current
+report or once the maintenance period has been reached. No default usage rate
+is assumed. A counter moving backwards starts a new observation window. The
+remaining-time sensors still show whether maintenance is due; an unknown
+forecast does not mean maintenance is unnecessary.
+
+The attributes `observed_since` and `observed_from_minutes` expose the oldest
+sample used for the estimate. `used_minutes` is the current reported usage and
+`recommended_cycle` is the threshold in minutes. Observation records survive
+normal reloads and restarts in HA's local storage and follow the same device
+identity when its address is reconfigured. Include HA's `.storage` in backups.
+After reconnecting, a new counter report is required before forecasting.
+
+These sensors only read existing device reports and are unavailable while
+disconnected. They refresh on reports, without polling or an assumed rate
+between reports. Dates reflect the average rate since the observation began;
+changing mowing habits can change the estimate. A reset that happened entirely
+while HA was offline cannot be detected if the counter has already caught up
+to its previous value. Deleting the integration deletes its observation records.
+
 **Schedule** is the master switch for scheduled mowing. Turning it off pauses
 all schedules without deleting them; turning it on enables them again. The
 switch reflects the robot's reported setting, so it is unknown until the
