@@ -1,14 +1,56 @@
-"""维护预测接入测试：真实 DP 处理、实体通知、稳定身份及清理，不连接设备。
+"""刀片与基站维护日期预测的接入、连接时序及存储生命周期回归。
 
-运行 scripts/test tests/test_wear_forecast_entities.py -v；依赖项目 HA 测试插件。
-冻结时间并替换连接边界，断言实体状态和 Store 往返；不验证长期预测准确度。
-退出码 0 和 passed 数量仅表示本次执行范围；失败用 -vv --tb=long 定位。
+测试目的与覆盖范围：
+    验证 DP125（基站计数）、DP126（刀片计数）接入共享观察历史后，两个
+    timestamp 实体能够及时输出日期、当前计数和观察窗口，并正确处理以下情况：
+    - 平台注册、稳定设备身份、实体早于割草机对象创建，以及移除后的订阅清理。
+    - 合法计数、坏 JSON 和非对象输入；无效报告撤销当前预测但不清空观察历史，
+      也不发送维护重置命令。
+    - 断线不可用、重连等待首报，以及连接后立即排队的双计数器首报。
+    - MQTT 启动前恢复历史、单项坏日期隔离、地址重配置后沿用历史及实体身份。
+    - 删除配置项时只清理所属设备，卸载时拒绝迟到采样，正常关闭时提交待保存
+      数据，以及预测关闭异常时继续清理连接任务和日程历史。
+
+连接首报回归的关键约束：
+    恢复充分历史后，连续提交连接通知和 DP125/DP126 各一份有效首报，提交期间
+    不等待连接状态通知、不清空任务队列。参数化覆盖两种报告顺序、首次连接与
+    立即重连，以及事件循环、工作线程和 MQTT 主循环三种入口，共 12 个组合。
+    主循环用预置消息立即出队的迭代器，保证结果不依赖消息库恰好让出执行权。
+    提交完毕后等待全部清理与采样通知，再断言两个实体的最终日期、当前计数和
+    历史起点，防止短暂出现日期后又被延迟清理覆盖，却被误判为通过。
+
+测试方式与验证边界：
+    使用 HA 测试插件提供的 hass、freezer、MockConfigEntry 和临时存储；冻结
+    时间并替换连接、网络校验等边界，保留真实 DP 处理、历史计算、dispatcher、
+    实体状态机及 Store 读写。首报测试不替换 HA 调度器或计数处理协程。
+    本文件验证接入行为与异步顺序；预测算法边界见 test_wear_forecast.py，
+    MQTT 握手及连接资源释放见 test_mqtt_connection.py，不以本文件结果推断
+    网络协议兼容性或长期预测准确度。
+
+依赖与运行方式（从仓库根目录执行）：
+    按 .github/workflows/tests.yml 配置 HA、Python 和测试插件版本，分别验证
+    HA 2025.3.4 / Python 3.13 与 HA 2026.7.2 / Python 3.14。
+    已准备项目开发环境时运行：
+        scripts/test tests/test_wear_forecast_entities.py -v
+    已激活对应版本测试环境时，也可直接运行：
+        python -m pytest tests/test_wear_forecast_entities.py -v
+    只运行连接首报回归：
+        python -m pytest tests/test_wear_forecast_entities.py -k immediately_queued -v
+
+结果解释与失败定位：
+    PASSED 表示对应参数组合的断言通过；退出码 0 表示本次所选范围全部通过，
+    passed 数量按实际收集和筛选结果统计，不能等同于全仓库或两版本均已通过。
+    断言失败时追加 -vv --tb=long，结合参数标识和 traceback 定位具体场景；
+    首报问题先检查最终实体是否为 unknown、当前计数是否被清理以及通知顺序。
+    若在导入、语法检查或 fixture 初始化阶段失败，先按报错文件与行号检查源码
+    和依赖版本；用例尚未执行，不能把此类错误当作行为缺陷复现或回归通过。
 """
 
 import asyncio
 import json
 import logging
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -16,6 +58,7 @@ from homeassistant import config_entries
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, EntityCategory
 from homeassistant.core import callback
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_component import EntityComponent
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.storage import EVENT_HOMEASSISTANT_FINAL_WRITE
@@ -23,7 +66,11 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.terramow import TerraMowBasicData, async_remove_entry
 from custom_components.terramow.const import CONF_IDENTITY_KEY, DOMAIN
-from custom_components.terramow.lawn_mower import TerraMowLawnMowerEntity
+from custom_components.terramow.lawn_mower import (
+    MqttClient,
+    MqttMessage,
+    TerraMowLawnMowerEntity,
+)
 from custom_components.terramow.sensor import (
     BaseStationWearForecastSensor,
     BladeWearForecastSensor,
@@ -172,7 +219,7 @@ async def _connection_state(hass, sensor, expected, target, *args):
 
 
 async def test_connection_transition_and_worker_thread_ordering(hass, mower, freezer):
-    """断线撤销当前值，重连未知；线程通知先于其后 DP 处理，不能清掉首报。"""
+    """断线撤销当前值，等待重连通知后保持未知，直至收到有效报告。"""
     sensor = BladeWearForecastSensor(mower.basic_data, hass)
     sensor.entity_id = "sensor.reconnect_forecast"
     component = EntityComponent(logging.getLogger(__name__), "sensor", hass)
@@ -198,6 +245,124 @@ async def test_connection_transition_and_worker_thread_ordering(hass, mower, fre
     await hass.async_block_till_done()
     assert mower.wear_history.forecast("blade", 14400) is not None
     await sensor.async_remove(force_remove=True)
+
+
+@pytest.mark.parametrize("delivery", ["event_loop", "worker_thread", "mqtt_loop"])
+@pytest.mark.parametrize("reconnect", [False, True], ids=["startup", "reconnect"])
+@pytest.mark.parametrize("dp_order", [(125, 126), (126, 125)])
+async def test_connection_preserves_immediately_queued_first_counter_reports(
+    hass, mower, freezer, delivery, reconnect, dp_order
+):
+    """恢复充分历史；连接后不等待通知，各发一次首报，延迟清理不能覆盖新值。"""
+    await wear_store(hass, "wear-mower").async_save(
+        {
+            "counters": {
+                key: {
+                    "observed_since": START.isoformat(),
+                    "observed_from_minutes": 600,
+                    "last_minutes": 1200,
+                }
+                for key in ("blade", "base_station")
+            }
+        }
+    )
+    await mower.wear_history.async_restore()
+    freezer.move_to(START + timedelta(days=4))
+    mower.mqtt_connected = reconnect
+    if reconnect:
+        # 旧连接已有可用读数；本次连接必须先撤销它们，再接受 1800 分钟首报。
+        await mower.on_blade_time('{"int_value":1200}')
+        await mower.on_base_station_time('{"int_value":1200}')
+    sensors = [
+        BladeWearForecastSensor(mower.basic_data, hass),
+        BaseStationWearForecastSensor(mower.basic_data, hass),
+    ]
+    for sensor in sensors:
+        sensor.entity_id = f"sensor.queued_{sensor._counter_key}_forecast"
+    component = EntityComponent(logging.getLogger(__name__), "sensor", hass)
+    await component.async_add_entities(sensors)
+    await hass.async_block_till_done()
+
+    processed = asyncio.Event()
+    snapshots = []
+
+    @callback
+    def on_forecast():
+        """等全部清理和采样通知完成，避免短暂出现日期就提前判定通过。"""
+        snapshots.append(
+            tuple(
+                mower.wear_history.used_minutes(key)
+                for key in ("blade", "base_station")
+            )
+        )
+        if len(snapshots) == 3 + int(reconnect):
+            processed.set()
+
+    remove = async_dispatcher_connect(hass, mower.wear_forecast_signal, on_forecast)
+    messages = [
+        MqttMessage(f"data_point/{dp}/robot", b'{"int_value":1800}', True)
+        for dp in dp_order
+    ]
+
+    def deliver():
+        """同一调用序列连续提交连接和首报，中间不等待连接状态或清空任务。"""
+        if reconnect:
+            mower.on_mqtt_disconnect(None, None, 0)
+        mower.on_mqtt_connect(None, None, None, 0)
+        for message in messages:
+            mower.on_mqtt_message(None, None, message)
+
+    async def queued_messages():
+        """预置首报立即出队，刻意不依赖消息迭代器让出事件循环来保证顺序。"""
+        for message in messages:
+            yield message
+        await asyncio.Future()
+
+    connection = SimpleNamespace(
+        async_open=AsyncMock(return_value=SimpleNamespace(messages=queued_messages())),
+        async_subscribe=AsyncMock(),
+        async_close=AsyncMock(),
+    )
+    try:
+        with (
+            patch.object(mower, "_request_compatibility_info"),
+            patch.object(mower.schedule, "request_refresh"),
+            patch(
+                "custom_components.terramow.lawn_mower.MqttConnection",
+                return_value=connection,
+            ),
+        ):
+            if delivery == "mqtt_loop":
+                if reconnect:
+                    mower.on_mqtt_disconnect(None, None, 0)
+                mower.mqtt_client = MqttClient(hass)
+                mower._mqtt_task = hass.async_create_background_task(
+                    mower.mqtt_loop(), "queued_counter_reports"
+                )
+            elif delivery == "worker_thread":
+                await hass.async_add_executor_job(deliver)
+            else:
+                deliver()
+            # 提交完成后才等待；预测通知包含连接清理和两个实际 DP 处理结果。
+            await asyncio.wait_for(processed.wait(), timeout=1)
+            await hass.async_block_till_done()
+
+        for sensor, expected in zip(
+            sensors,
+            ("2026-12-17T00:00:00+00:00", "2027-03-23T00:00:00+00:00"),
+            strict=True,
+        ):
+            state = hass.states.get(sensor.entity_id)
+            assert state.state == expected
+            assert state.attributes["used_minutes"] == 1800
+            assert state.attributes["observed_since"] == START.isoformat()
+            assert state.attributes["observed_from_minutes"] == 600
+        assert snapshots[0] == (None, None)
+        assert snapshots[-1] == (1800, 1800)
+    finally:
+        remove()
+        for sensor in sensors:
+            await sensor.async_remove(force_remove=True)
 
 
 async def test_entity_can_be_created_before_mower(hass):

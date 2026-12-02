@@ -883,9 +883,10 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
 
     def on_mqtt_connect(self, client, _userdata, _flags, rc):  # type: ignore[misc]
         """Callback when connected to MQTT Broker."""
-        # MQTT 回调来自后台线程；先确定可用性，避免告警刷新先执行并停在不可用。
+        # 主循环在 HA 事件循环调用；也允许线程投递，先更新可用性再通知实体。
         self.mqtt_connected = rc == 0
-        self.hass.add_job(self._reset_wear_current)
+        # 直接投递，避免旧版 HA 的二次调度使计数首报先处理、再被清理。
+        self.hass.loop.call_soon_threadsafe(self._reset_wear_current)
         self.hass.add_job(self.feedback.reset_fault_snapshot)
         self.hass.add_job(self.schedule.reset_connection)
         if rc == 0:
@@ -915,11 +916,12 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
     def on_mqtt_disconnect(self, _client, _userdata, rc):  # type: ignore[misc]
         """Callback when disconnected from MQTT Broker."""
         self.mqtt_connected = False
-        self.hass.add_job(self._reset_wear_current)
+        # 断线清理也直接投递，不能延后到下一连接的计数首报之后。
+        self.hass.loop.call_soon_threadsafe(self._reset_wear_current)
         # 地图缓存清空；电池报告仅标为过期，避免改变已有电池属性。
         self._map_status = {}
         self._battery_status_fresh = False
-        # MQTT 回调来自后台线程，交给 HA 事件循环刷新实体可用性。
+        # 兼容事件循环和线程入口，统一交给 HA 事件循环刷新实体可用性。
         self.hass.add_job(async_dispatcher_send, self.hass, self.map_status_signal)
         self.hass.add_job(self.feedback.disconnected)
         self.hass.add_job(self.schedule.reset_connection)
