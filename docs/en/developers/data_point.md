@@ -204,7 +204,7 @@ Data Point Definition
   ```
   This indicates the blade disk has been used for 120 minutes.
 - Notes:
-  - The recommended cleaning cycle for the blade disk is 240 minutes.
+  - The recommended cleaning cycle for the blade disk is 240 hours (14400 minutes).
   - When the robot receives a value of 0, it will reset the internal record of blade disk usage time to 0.
 
 ## Map Editing

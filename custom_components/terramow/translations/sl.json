@@ -66,6 +66,12 @@
             }
         },
         "sensor": {
+            "blade_service_forecast": {
+                "name": "Predvideni datum vzdrževanja rezil"
+            },
+            "base_station_service_forecast": {
+                "name": "Predvideni datum vzdrževanja bazne postaje"
+            },
             "last_event": {
                 "name": "Zadnji dogodek"
             },

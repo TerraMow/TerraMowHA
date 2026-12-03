@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
@@ -31,6 +32,7 @@ from .const import (
     MOW_SPEED_TYPES,
 )
 from .lawn_mower import Mission, MissionState, SubMission, TerraMowLawnMowerEntity
+from .wear_forecast import CounterKey
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -1122,6 +1124,8 @@ async def async_setup_entry(
         # 维护提醒传感器
         RemainingBladeTimeSensor(basic_data, hass),
         RemainingBaseStationTimeSensor(basic_data, hass),
+        BladeWearForecastSensor(basic_data, hass),
+        BaseStationWearForecastSensor(basic_data, hass),
         # 计划任务传感器
         NextScheduledStartSensor(basic_data, hass),
         # 版本兼容性传感器
@@ -1343,3 +1347,81 @@ class TerraMowMissionStateSensor(_MissionEnumSensorBase):
     _attr_options = [member.value.lower() for member in MissionState]
     _enum_attr = "mission_state"
     _unique_suffix = "mission_state"
+
+
+class WearForecastSensor(SensorEntity):
+    """展示共享观察记录推算的维护日期；只拥有通知订阅，不拥有连接或存储。"""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _counter_key: CounterKey
+    _cycle_minutes: int
+    _suffix: str
+
+    def __init__(self, basic_data: TerraMowBasicData, hass: HomeAssistant) -> None:
+        """沿用主仓稳定设备身份，允许平台先于割草机接入对象建立。"""
+        self.basic_data = basic_data
+        self.hass = hass
+        self._attr_unique_id = (
+            f"lawn_mower.terramow@{basic_data.stable_id}.{self._suffix}"
+        )
+
+    async def async_added_to_hass(self) -> None:
+        """只订阅解析完成后的预测通知及已有连接通知，移除时统一注销。"""
+        await super().async_added_to_hass()
+        for signal in (
+            f"terramow_{self.basic_data.stable_id}_wear_forecast",
+            f"terramow_{self.basic_data.host}_map_status",
+        ):
+            self.async_on_remove(
+                async_dispatcher_connect(self.hass, signal, self.async_write_ha_state)
+            )
+
+    @property
+    def device_info(self) -> DeviceInfo:
+        return DeviceInfo(
+            identifiers={("TerraMowLawnMower", self.basic_data.stable_id)}
+        )
+
+    @property
+    def available(self) -> bool:
+        mower = self.basic_data.lawn_mower
+        return mower is not None and bool(mower.mqtt_connected)
+
+    @property
+    def native_value(self) -> datetime | None:
+        mower = self.basic_data.lawn_mower
+        if mower is None:
+            return None
+        return mower.wear_history.forecast(self._counter_key, self._cycle_minutes)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        mower = self.basic_data.lawn_mower
+        if mower is None:
+            return {}
+        return {
+            "used_minutes": mower.wear_history.used_minutes(self._counter_key),
+            "recommended_cycle": self._cycle_minutes,
+            **mower.wear_history.window(self._counter_key),
+        }
+
+
+class BladeWearForecastSensor(WearForecastSensor):
+    """根据 dp_126 实际使用增量预测刀片维护日期。"""
+
+    _attr_translation_key = "blade_service_forecast"
+    _suffix = "blade_service_forecast"
+    _counter_key = "blade"
+    _cycle_minutes = BLADE_MAINTENANCE_CYCLE_MINUTES
+
+
+class BaseStationWearForecastSensor(WearForecastSensor):
+    """根据 dp_125 实际使用增量预测基站维护日期。"""
+
+    _attr_translation_key = "base_station_service_forecast"
+    _suffix = "base_station_service_forecast"
+    _counter_key = "base_station"
+    _cycle_minutes = BASE_STATION_MAINTENANCE_CYCLE_MINUTES

@@ -66,6 +66,12 @@
             }
         },
         "sensor": {
+            "blade_service_forecast": {
+                "name": "Terien arvioitu huoltopäivä"
+            },
+            "base_station_service_forecast": {
+                "name": "Latausaseman arvioitu huoltopäivä"
+            },
             "last_event": {
                 "name": "Viimeisin tapahtuma"
             },

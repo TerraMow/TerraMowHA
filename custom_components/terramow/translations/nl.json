@@ -66,6 +66,12 @@
             }
         },
         "sensor": {
+            "blade_service_forecast": {
+                "name": "Verwachte onderhoudsdatum messen"
+            },
+            "base_station_service_forecast": {
+                "name": "Verwachte onderhoudsdatum basisstation"
+            },
             "last_event": {
                 "name": "Laatste gebeurtenis"
             },

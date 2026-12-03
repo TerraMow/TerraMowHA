@@ -66,6 +66,12 @@
             }
         },
         "sensor": {
+            "blade_service_forecast": {
+                "name": "Fecha estimada de mantenimiento de las cuchillas"
+            },
+            "base_station_service_forecast": {
+                "name": "Fecha estimada de mantenimiento de la estación base"
+            },
             "last_event": {
                 "name": "Último evento"
             },
