@@ -361,5 +361,27 @@
                 }
             }
         }
+    },
+    "issues": {
+        "firmware_upgrade_required": {
+            "title": "Mise à jour du micrologiciel de la tondeuse requise",
+            "description": "Le micrologiciel de {device_name} ne répond pas aux exigences de compatibilité de cette intégration. Mettez à jour le micrologiciel de la tondeuse, puis attendez un nouveau rapport de compatibilité."
+        },
+        "firmware_incompatible": {
+            "title": "Problème de compatibilité du micrologiciel de la tondeuse",
+            "description": "Le rapport de compatibilité du micrologiciel de {device_name} n’a pas pu être associé à cette intégration. Vérifiez que les versions du micrologiciel de la tondeuse et de l’intégration TerraMow sont compatibles."
+        },
+        "firmware_integration_update_recommended": {
+            "title": "Mise à jour de l’intégration TerraMow recommandée",
+            "description": "{device_name} signale une version de compatibilité Home Assistant plus récente que celle prise en charge par cette intégration. Mettez à jour l’intégration TerraMow vers une version compatible."
+        },
+        "blade_maintenance_due": {
+            "title": "Entretien de la lame nécessaire",
+            "description": "{device_name} – lame : la durée d’utilisation de {used_minutes} minutes a atteint l’intervalle d’entretien recommandé de {cycle_minutes} minutes. Effectuez l’entretien de la lame. Réinitialisez ensuite le compteur d’utilisation avec le bouton de réinitialisation existant ou une autre interface prise en charge par l’appareil. Cet avertissement disparaît lorsque le compteur signalé est inférieur à cet intervalle."
+        },
+        "base_station_maintenance_due": {
+            "title": "Entretien de la station de base nécessaire",
+            "description": "{device_name} – station de base : la durée d’utilisation de {used_minutes} minutes a atteint l’intervalle d’entretien recommandé de {cycle_minutes} minutes. Nettoyez la station de base. Réinitialisez ensuite le compteur d’utilisation avec le bouton de réinitialisation existant ou une autre interface prise en charge par l’appareil. Cet avertissement disparaît lorsque le compteur signalé est inférieur à cet intervalle."
+        }
     }
 }

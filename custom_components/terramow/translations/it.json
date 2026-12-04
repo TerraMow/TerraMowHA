@@ -361,5 +361,27 @@
                 }
             }
         }
+    },
+    "issues": {
+        "firmware_upgrade_required": {
+            "title": "È necessario aggiornare il firmware del tosaerba",
+            "description": "Il firmware di {device_name} non soddisfa i requisiti di compatibilità di questa integrazione. Aggiorna il firmware del tosaerba, quindi attendi un nuovo rapporto di compatibilità."
+        },
+        "firmware_incompatible": {
+            "title": "Problema di compatibilità del firmware del tosaerba",
+            "description": "Non è stato possibile associare il rapporto di compatibilità del firmware di {device_name} a questa integrazione. Verifica che le versioni del firmware del tosaerba e dell’integrazione TerraMow siano compatibili."
+        },
+        "firmware_integration_update_recommended": {
+            "title": "Si consiglia di aggiornare l’integrazione TerraMow",
+            "description": "{device_name} segnala una versione di compatibilità con Home Assistant più recente di quella supportata da questa integrazione. Aggiorna l’integrazione TerraMow a una versione compatibile."
+        },
+        "blade_maintenance_due": {
+            "title": "Manutenzione della lama necessaria",
+            "description": "{device_name} – lama: il tempo di utilizzo accumulato di {used_minutes} minuti ha raggiunto l’intervallo di manutenzione consigliato di {cycle_minutes} minuti. Esegui la manutenzione della lama. Quindi azzera il contatore di utilizzo con il pulsante di ripristino esistente o un’altra interfaccia supportata dal dispositivo. L’avviso scompare quando il contatore segnalato è inferiore all’intervallo."
+        },
+        "base_station_maintenance_due": {
+            "title": "Manutenzione della stazione base necessaria",
+            "description": "{device_name} – stazione base: il tempo di utilizzo accumulato di {used_minutes} minuti ha raggiunto l’intervallo di manutenzione consigliato di {cycle_minutes} minuti. Pulisci la stazione base. Quindi azzera il contatore di utilizzo con il pulsante di ripristino esistente o un’altra interfaccia supportata dal dispositivo. L’avviso scompare quando il contatore segnalato è inferiore all’intervallo."
+        }
     }
 }

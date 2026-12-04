@@ -361,5 +361,27 @@
                 }
             }
         }
+    },
+    "issues": {
+        "firmware_upgrade_required": {
+            "title": "Vyžaduje sa aktualizácia firmvéru kosačky",
+            "description": "Firmvér zariadenia {device_name} nespĺňa požiadavky tejto integrácie na kompatibilitu. Aktualizujte firmvér kosačky a počkajte na nové hlásenie kompatibility."
+        },
+        "firmware_incompatible": {
+            "title": "Problém s kompatibilitou firmvéru kosačky",
+            "description": "Hlásenie kompatibility firmvéru zariadenia {device_name} sa nepodarilo priradiť k tejto integrácii. Overte, či sú verzie firmvéru kosačky a integrácie TerraMow kompatibilné."
+        },
+        "firmware_integration_update_recommended": {
+            "title": "Odporúča sa aktualizácia integrácie TerraMow",
+            "description": "{device_name} hlási novšiu verziu kompatibility s Home Assistant, než táto integrácia podporuje. Aktualizujte integráciu TerraMow na kompatibilné vydanie."
+        },
+        "blade_maintenance_due": {
+            "title": "Je čas na údržbu noža",
+            "description": "{device_name} – nôž: celkový čas používania {used_minutes} minút dosiahol odporúčaný servisný interval {cycle_minutes} minút. Vykonajte údržbu noža. Potom vynulujte počítadlo používania existujúcim resetovacím tlačidlom alebo iným podporovaným rozhraním zariadenia. Upozornenie zmizne, keď hlásené počítadlo klesne pod tento interval."
+        },
+        "base_station_maintenance_due": {
+            "title": "Je čas na údržbu základnej stanice",
+            "description": "{device_name} – základná stanica: celkový čas používania {used_minutes} minút dosiahol odporúčaný servisný interval {cycle_minutes} minút. Vyčistite základnú stanicu. Potom vynulujte počítadlo používania existujúcim resetovacím tlačidlom alebo iným podporovaným rozhraním zariadenia. Upozornenie zmizne, keď hlásené počítadlo klesne pod tento interval."
+        }
     }
 }

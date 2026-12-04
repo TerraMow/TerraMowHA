@@ -32,6 +32,7 @@ from .const import (
     BLADE_TIME_DP,
     COMPATIBILITY_INFO_DP,
     DOMAIN,
+    FIRMWARE_INFO_DP,
     MAP_INFO_TOPIC,
     MAP_META_TOPIC,
     MODEL_NAME_TOPIC,
@@ -45,6 +46,7 @@ from .const import (
     CompatibilityStatus,
 )
 from .feedback import TerraMowFeedback
+from .issues import async_update_compatibility_issue, async_update_maintenance_issue
 from .mqtt_connection import MqttConnection
 from .schedule import TerraMowSchedule
 from .wear_forecast import WearForecastHistory
@@ -320,6 +322,8 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
         self._statistics_data: dict[str, Any] = {}  # 存储dp_124作业统计数据
         self._base_station_time: dict[str, Any] = {}  # 存储dp_125基站使用时间
         self._blade_time: dict[str, Any] = {}  # 存储dp_126刀盘使用时间
+        # dp_102 仅保留发布版本；basic_data.firmware_version 继续专属 dp_127。
+        self._firmware_version: str | None = None
         # Resets waiting for the counter (dp_125/dp_126) to report zero.
         self._counter_reset_waiters: dict[int, asyncio.Future[None]] = {}
         self._schedule_data: dict[str, Any] = {}  # 存储dp_138即将到来的预约
@@ -366,8 +370,8 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
 
     @property
     def device_info(self) -> DeviceInfo:
-        """Return the device info."""
-        return DeviceInfo(
+        """返回稳定设备身份；未知版本时省略该键，避免重载清空历史版本。"""
+        info = DeviceInfo(
             identifiers={
                 ("TerraMowLawnMower", self.basic_data.stable_id)
             },  # Corrected typo in identifier
@@ -375,6 +379,19 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
             manufacturer="TerraMow",
             model=self.device_model,
         )
+        if self._firmware_version is not None:
+            info["sw_version"] = self._firmware_version
+        return info
+
+    def _active_config_entry(self) -> ConfigEntry | None:
+        """在事件循环写 registry 前核对运行实例，拒绝卸载后和重载前的旧回调。"""
+        entry_id = self.basic_data.config_entry_id
+        if (
+            entry_id is None
+            or self.hass.data.get(DOMAIN, {}).get(entry_id) is not self.basic_data
+        ):
+            return None
+        return self.hass.config_entries.async_get_entry(entry_id)
 
     @property
     def device_model(self) -> str:
@@ -478,6 +495,7 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
         self.register_callback(122, self.schedule.on_reply)
         self.register_callback(108, self.on_battery_status)
         self.register_callback(COMPATIBILITY_INFO_DP, self.on_compatibility_info)
+        self.register_callback(FIRMWARE_INFO_DP, self.on_firmware_info)
 
     def update_activity_from_state(self):
         """Update activity based on current mission state."""
@@ -621,38 +639,66 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
             _LOGGER.error("Invalid JSON payload for dp_124: %s", payload)
 
     async def on_base_station_time(self, payload: str):
-        """接收 dp_125，更新基站观察历史并保留设备重置确认。"""
+        """接收 dp_125；合法计数依次更新缓存、预测、重置确认及到期提示。"""
         _LOGGER.debug("Raw base station time payload: %s", payload)
         try:
             data = json.loads(payload)
-            self._base_station_time = data
-            _LOGGER.info("Base station time updated: %s", data)
         except json.JSONDecodeError:
             _LOGGER.error("Invalid JSON payload for dp_125: %s", payload)
             self.wear_history.invalidate_current("base_station")
             async_dispatcher_send(self.hass, self.wear_forecast_signal)
             return
+        used_minutes = data.get("int_value") if isinstance(data, dict) else None
+        if type(used_minutes) is not int or used_minutes < 0:
+            # 无效报告只撤销预测输入；保留有效计数、提示和重置等待者。
+            self.wear_history.invalidate_current("base_station")
+            async_dispatcher_send(self.hass, self.wear_forecast_signal)
+            return
+        self._base_station_time = data
+        _LOGGER.info("Base station time updated: %s", data)
         # 先更新预测输入，再通知实体；计数回退只更新观察窗口，不发送重置命令。
         self.wear_history.note_sample("base_station", data)
         self._confirm_counter_reset(BASE_STATION_TIME_DP, data)
         async_dispatcher_send(self.hass, self.wear_forecast_signal)
+        if entry := self._active_config_entry():
+            async_update_maintenance_issue(
+                self.hass,
+                entry.entry_id,
+                dp_id=BASE_STATION_TIME_DP,
+                used_minutes=used_minutes,
+                device_name=entry.title,
+            )
 
     async def on_blade_time(self, payload: str):
-        """接收 dp_126，更新刀片观察历史并保留设备重置确认。"""
+        """接收 dp_126；只用非负整数确认清零并同步刀盘维护提示。"""
         _LOGGER.debug("Raw blade time payload: %s", payload)
         try:
             data = json.loads(payload)
-            self._blade_time = data
-            _LOGGER.info("Blade time updated: %s", data)
         except json.JSONDecodeError:
             _LOGGER.error("Invalid JSON payload for dp_126: %s", payload)
             self.wear_history.invalidate_current("blade")
             async_dispatcher_send(self.hass, self.wear_forecast_signal)
             return
+        used_minutes = data.get("int_value") if isinstance(data, dict) else None
+        if type(used_minutes) is not int or used_minutes < 0:
+            # bool 是 int 子类，不能将 false 当零报告而提前确认重置。
+            self.wear_history.invalidate_current("blade")
+            async_dispatcher_send(self.hass, self.wear_forecast_signal)
+            return
+        self._blade_time = data
+        _LOGGER.info("Blade time updated: %s", data)
         # 先更新预测输入，再通知实体；计数回退只更新观察窗口，不发送重置命令。
         self.wear_history.note_sample("blade", data)
         self._confirm_counter_reset(BLADE_TIME_DP, data)
         async_dispatcher_send(self.hass, self.wear_forecast_signal)
+        if entry := self._active_config_entry():
+            async_update_maintenance_issue(
+                self.hass,
+                entry.entry_id,
+                dp_id=BLADE_TIME_DP,
+                used_minutes=used_minutes,
+                device_name=entry.title,
+            )
 
     async def on_schedule_data(self, payload: str):
         """Handle schedule data updates (dp_138)."""
@@ -741,34 +787,58 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
         async_dispatcher_send(self.hass, self.mission_signal)
 
     async def on_compatibility_info(self, payload: str):
-        """Handle compatibility info updates (dp_112)."""
+        """接收 dp_127，复用兼容判断并同步提示；异常结构不破坏诊断缓存。"""
         _LOGGER.debug("Raw compatibility info payload: %s", payload)
         try:
             data = json.loads(payload)
-            _LOGGER.info("Received version compatibility info: %s", data)
-
-            # 进行版本兼容性检查
-            compatibility_status = self.basic_data.check_version_compatibility(data)
-            self.basic_data.compatibility_status = compatibility_status
-            self.basic_data.firmware_version = data
-
-            # 记录兼容性检查结果
-            message = self.basic_data.get_compatibility_message()
-            if compatibility_status == CompatibilityStatus.COMPATIBLE:
-                _LOGGER.info("Version compatibility check: %s", message)
-            else:
-                _LOGGER.warning("Version compatibility check: %s", message)
-
-            # 如果版本不兼容，可以考虑禁用某些功能或显示警告
-            if compatibility_status == CompatibilityStatus.INCOMPATIBLE:
-                _LOGGER.error(
-                    "Version completely incompatible, recommend checking firmware and plugin versions"
-                )
-
         except json.JSONDecodeError:
             _LOGGER.error("Failed to parse compatibility info JSON: %s", payload)
-        except Exception as e:
-            _LOGGER.error("Error processing version compatibility info: %s", e)
+            return
+
+        _LOGGER.info("Received version compatibility info: %s", data)
+        compatibility_status = self.basic_data.check_version_compatibility(data)
+        self.basic_data.compatibility_status = compatibility_status
+        # 检查器仍消费所有可解析输入；诊断读者只接受对象和对象型 module。
+        if isinstance(data, dict) and isinstance(data.get("module", {}), dict):
+            self.basic_data.firmware_version = data
+
+        message = self.basic_data.get_compatibility_message()
+        if compatibility_status == CompatibilityStatus.COMPATIBLE:
+            _LOGGER.info("Version compatibility check: %s", message)
+        else:
+            _LOGGER.warning("Version compatibility check: %s", message)
+        if compatibility_status == CompatibilityStatus.INCOMPATIBLE:
+            _LOGGER.error(
+                "Version completely incompatible, recommend checking firmware and plugin versions"
+            )
+        # registry 异常必须暴露；不得被输入解析的异常处理吞掉。
+        if entry := self._active_config_entry():
+            async_update_compatibility_issue(
+                self.hass,
+                entry.entry_id,
+                compatibility_status,
+                device_name=entry.title,
+            )
+
+    async def on_firmware_info(self, payload: str) -> None:
+        """接收 dp_102，仅保存有效发布版本；不保存或记录其他报文字段。"""
+        try:
+            data = json.loads(payload)
+        except json.JSONDecodeError:
+            _LOGGER.warning("Invalid JSON for dp_102 firmware version")
+            return
+        version = data.get("version") if isinstance(data, dict) else None
+        if not isinstance(version, str) or not version.strip():
+            _LOGGER.debug("Missing or invalid dp_102 firmware version")
+            return
+        self._firmware_version = version.strip()
+        if entry := self._active_config_entry():
+            # 报告可能早于实体设备注册，使用原有稳定标识创建或复用同一设备。
+            dr.async_get(self.hass).async_get_or_create(
+                config_entry_id=entry.entry_id,
+                identifiers={("TerraMowLawnMower", self.basic_data.stable_id)},
+                sw_version=self._firmware_version,
+            )
 
     def subscription_topics(self) -> list[str]:
         """Topics every MQTT session subscribes to before it is ready."""

@@ -29,6 +29,7 @@ from .const import (
     MIN_REQUIRED_OVERALL_VERSION,
     CompatibilityStatus,
 )
+from .issues import async_delete_entry_issues
 from .schedule_history import history_store
 from .wear_forecast import wear_store
 
@@ -114,7 +115,7 @@ class TerraMowBasicData:
         ""  # Store the specific reason for compatibility check failure
     )
     identity_key: str | None = None
-    # The config entry that owns the device, for device registry lookups.
+    # 记录所属配置条目，供设备查找及旧实例回调校验使用。
     config_entry_id: str | None = None
 
     @property
@@ -297,6 +298,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # If unloading is successful, clear the data
     if unload_ok:
         hass.data[DOMAIN].pop(entry.entry_id)
+        # 移除身份绑定后立即清理提示；中间不 await，旧排队回调无法重建提示。
+        async_delete_entry_issues(hass, entry.entry_id)
         if not hass.data[DOMAIN]:
             hass.data.pop(DOMAIN)
 

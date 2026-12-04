@@ -361,5 +361,27 @@
                 }
             }
         }
+    },
+    "issues": {
+        "firmware_upgrade_required": {
+            "title": "Wymagana aktualizacja oprogramowania kosiarki",
+            "description": "Oprogramowanie urządzenia {device_name} nie spełnia wymagań zgodności tej integracji. Zaktualizuj oprogramowanie kosiarki, a następnie poczekaj na nowy raport zgodności."
+        },
+        "firmware_incompatible": {
+            "title": "Problem zgodności oprogramowania kosiarki",
+            "description": "Nie udało się dopasować raportu zgodności oprogramowania urządzenia {device_name} do tej integracji. Sprawdź, czy wersje oprogramowania kosiarki i integracji TerraMow są zgodne."
+        },
+        "firmware_integration_update_recommended": {
+            "title": "Zalecana aktualizacja integracji TerraMow",
+            "description": "{device_name} zgłasza nowszą wersję zgodności z Home Assistant niż obsługiwana przez tę integrację. Zaktualizuj integrację TerraMow do zgodnego wydania."
+        },
+        "blade_maintenance_due": {
+            "title": "Wymagana konserwacja noża",
+            "description": "{device_name} – nóż: łączny czas użytkowania {used_minutes} minut osiągnął zalecany okres konserwacji wynoszący {cycle_minutes} minut. Przeprowadź konserwację noża. Następnie wyzeruj licznik użytkowania istniejącym przyciskiem resetowania lub za pomocą innego obsługiwanego interfejsu urządzenia. Ostrzeżenie zniknie, gdy zgłoszony licznik spadnie poniżej tego okresu."
+        },
+        "base_station_maintenance_due": {
+            "title": "Wymagana konserwacja stacji bazowej",
+            "description": "{device_name} – stacja bazowa: łączny czas użytkowania {used_minutes} minut osiągnął zalecany okres konserwacji wynoszący {cycle_minutes} minut. Wyczyść stację bazową. Następnie wyzeruj licznik użytkowania istniejącym przyciskiem resetowania lub za pomocą innego obsługiwanego interfejsu urządzenia. Ostrzeżenie zniknie, gdy zgłoszony licznik spadnie poniżej tego okresu."
+        }
     }
 }
