@@ -361,5 +361,27 @@
                 }
             }
         }
+    },
+    "issues": {
+        "firmware_upgrade_required": {
+            "title": "Leikkurin laiteohjelmisto on päivitettävä",
+            "description": "Laitteen {device_name} laiteohjelmisto ei täytä tämän integraation yhteensopivuusvaatimuksia. Päivitä leikkurin laiteohjelmisto ja odota uutta yhteensopivuusraporttia."
+        },
+        "firmware_incompatible": {
+            "title": "Leikkurin laiteohjelmiston yhteensopivuusongelma",
+            "description": "Laitteen {device_name} laiteohjelmiston yhteensopivuusraporttia ei voitu yhdistää tähän integraatioon. Tarkista, että leikkurin laiteohjelmiston ja TerraMow-integraation versiot ovat yhteensopivia."
+        },
+        "firmware_integration_update_recommended": {
+            "title": "TerraMow-integraation päivitystä suositellaan",
+            "description": "{device_name} ilmoittaa uudemman Home Assistant -yhteensopivuusversion kuin tämä integraatio tukee. Päivitä TerraMow-integraatio yhteensopivaan julkaisuun."
+        },
+        "blade_maintenance_due": {
+            "title": "Terän huolto on ajankohtainen",
+            "description": "{device_name} – terä: käyttöaika {used_minutes} minuuttia on saavuttanut suositellun huoltovälin {cycle_minutes} minuuttia. Huolla terä. Nollaa sen jälkeen käyttölaskuri nykyisellä nollauspainikkeella tai muulla tuetulla laitteen käyttöliittymällä. Ilmoitus poistuu, kun laitteen ilmoittama laskuri on huoltoväliä pienempi."
+        },
+        "base_station_maintenance_due": {
+            "title": "Tukiaseman huolto on ajankohtainen",
+            "description": "{device_name} – tukiasema: käyttöaika {used_minutes} minuuttia on saavuttanut suositellun huoltovälin {cycle_minutes} minuuttia. Puhdista tukiasema. Nollaa sen jälkeen käyttölaskuri nykyisellä nollauspainikkeella tai muulla tuetulla laitteen käyttöliittymällä. Ilmoitus poistuu, kun laitteen ilmoittama laskuri on huoltoväliä pienempi."
+        }
     }
 }

@@ -361,5 +361,27 @@
                 }
             }
         }
+    },
+    "issues": {
+        "firmware_upgrade_required": {
+            "title": "Potrebno je ažurirati firmver kosilice",
+            "description": "Firmver uređaja {device_name} ne zadovoljava zahtjeve kompatibilnosti ove integracije. Ažurirajte firmver kosilice i pričekajte novo izvješće o kompatibilnosti."
+        },
+        "firmware_incompatible": {
+            "title": "Problem kompatibilnosti firmvera kosilice",
+            "description": "Izvješće o kompatibilnosti firmvera uređaja {device_name} nije bilo moguće povezati s ovom integracijom. Provjerite jesu li verzije firmvera kosilice i integracije TerraMow kompatibilne."
+        },
+        "firmware_integration_update_recommended": {
+            "title": "Preporučuje se ažuriranje integracije TerraMow",
+            "description": "{device_name} prijavljuje noviju verziju kompatibilnosti s Home Assistantom nego što ova integracija podržava. Ažurirajte integraciju TerraMow na kompatibilno izdanje."
+        },
+        "blade_maintenance_due": {
+            "title": "Vrijeme je za održavanje noža",
+            "description": "{device_name} – nož: ukupno vrijeme uporabe od {used_minutes} minuta doseglo je preporučeni servisni interval od {cycle_minutes} minuta. Obavite održavanje noža. Zatim poništite brojač uporabe postojećim gumbom za poništavanje ili drugim podržanim sučeljem uređaja. Upozorenje nestaje kada prijavljeni brojač padne ispod intervala."
+        },
+        "base_station_maintenance_due": {
+            "title": "Vrijeme je za održavanje bazne stanice",
+            "description": "{device_name} – bazna stanica: ukupno vrijeme uporabe od {used_minutes} minuta doseglo je preporučeni servisni interval od {cycle_minutes} minuta. Očistite baznu stanicu. Zatim poništite brojač uporabe postojećim gumbom za poništavanje ili drugim podržanim sučeljem uređaja. Upozorenje nestaje kada prijavljeni brojač padne ispod intervala."
+        }
     }
 }

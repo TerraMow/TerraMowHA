@@ -361,5 +361,27 @@
                 }
             }
         }
+    },
+    "issues": {
+        "firmware_upgrade_required": {
+            "title": "Potrebna je posodobitev vdelane programske opreme kosilnice",
+            "description": "Vdelana programska oprema naprave {device_name} ne izpolnjuje zahtev te integracije glede združljivosti. Posodobite vdelano programsko opremo kosilnice in počakajte na novo poročilo o združljivosti."
+        },
+        "firmware_incompatible": {
+            "title": "Težava z združljivostjo vdelane programske opreme kosilnice",
+            "description": "Poročila o združljivosti vdelane programske opreme naprave {device_name} ni bilo mogoče povezati s to integracijo. Preverite, ali sta različici vdelane programske opreme kosilnice in integracije TerraMow združljivi."
+        },
+        "firmware_integration_update_recommended": {
+            "title": "Priporočena je posodobitev integracije TerraMow",
+            "description": "{device_name} sporoča novejšo različico združljivosti s Home Assistant, kot jo ta integracija podpira. Posodobite integracijo TerraMow na združljivo izdajo."
+        },
+        "blade_maintenance_due": {
+            "title": "Čas je za vzdrževanje rezila",
+            "description": "{device_name} – rezilo: skupni čas uporabe {used_minutes} minut je dosegel priporočeni vzdrževalni interval {cycle_minutes} minut. Opravite vzdrževanje rezila. Nato ponastavite števec uporabe z obstoječim gumbom za ponastavitev ali drugim podprtim vmesnikom naprave. Opozorilo izgine, ko je sporočena vrednost števca pod intervalom."
+        },
+        "base_station_maintenance_due": {
+            "title": "Čas je za vzdrževanje bazne postaje",
+            "description": "{device_name} – bazna postaja: skupni čas uporabe {used_minutes} minut je dosegel priporočeni vzdrževalni interval {cycle_minutes} minut. Očistite bazno postajo. Nato ponastavite števec uporabe z obstoječim gumbom za ponastavitev ali drugim podprtim vmesnikom naprave. Opozorilo izgine, ko je sporočena vrednost števca pod intervalom."
+        }
     }
 }

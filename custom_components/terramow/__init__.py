@@ -29,6 +29,7 @@ from .const import (
     MIN_REQUIRED_OVERALL_VERSION,
     CompatibilityStatus,
 )
+from .issues import async_delete_entry_issues
 from .schedule_history import history_store
 from .wear_forecast import wear_store
 
@@ -114,6 +115,8 @@ class TerraMowBasicData:
         ""  # Store the specific reason for compatibility check failure
     )
     identity_key: str | None = None
+    # 绑定本轮配置实例，供报告回调隔离提示并阻止旧实例写入注册表。
+    config_entry_id: str | None = None
 
     @property
     def stable_id(self) -> str:
@@ -255,7 +258,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _LOGGER.info("Setting up TerraMow with host %s", host)
 
     basic_data = TerraMowBasicData(
-        host=host, password=password, identity_key=identity_key
+        host=host,
+        password=password,
+        identity_key=identity_key,
+        config_entry_id=entry.entry_id,
     )
 
     # Use hass.data instead of entry.runtime_data
@@ -274,6 +280,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # If unloading is successful, clear the data
     if unload_ok:
         hass.data[DOMAIN].pop(entry.entry_id)
+        # 移除身份绑定后立即清理提示；中间不 await，旧排队回调无法重建提示。
+        async_delete_entry_issues(hass, entry.entry_id)
         if not hass.data[DOMAIN]:
             hass.data.pop(DOMAIN)
 

@@ -361,5 +361,27 @@
                 }
             }
         }
+    },
+    "issues": {
+        "firmware_upgrade_required": {
+            "title": "需要更新割草机固件",
+            "description": "{device_name} 的固件不满足此集成的兼容性要求。请更新割草机固件，然后等待新的兼容性报告。"
+        },
+        "firmware_incompatible": {
+            "title": "割草机固件兼容性问题",
+            "description": "无法将 {device_name} 的固件兼容性报告与此集成匹配。请检查割草机固件与 TerraMow 集成版本是否兼容。"
+        },
+        "firmware_integration_update_recommended": {
+            "title": "建议更新 TerraMow 集成",
+            "description": "{device_name} 报告的 Home Assistant 兼容版本高于此集成支持的版本。请将 TerraMow 集成更新到兼容的版本。"
+        },
+        "blade_maintenance_due": {
+            "title": "刀盘需要维护",
+            "description": "{device_name} 的刀盘已累计使用 {used_minutes} 分钟，达到建议的 {cycle_minutes} 分钟维护周期。请维护刀盘。随后使用现有重置按钮或设备支持的其他界面将使用计数清零。设备报告的计数低于维护周期后，此提示将自动消失。"
+        },
+        "base_station_maintenance_due": {
+            "title": "基站需要维护",
+            "description": "{device_name} 的基站已累计使用 {used_minutes} 分钟，达到建议的 {cycle_minutes} 分钟维护周期。请清洁基站。随后使用现有重置按钮或设备支持的其他界面将使用计数清零。设备报告的计数低于维护周期后，此提示将自动消失。"
+        }
     }
 }

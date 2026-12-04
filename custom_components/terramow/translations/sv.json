@@ -361,5 +361,27 @@
                 }
             }
         }
+    },
+    "issues": {
+        "firmware_upgrade_required": {
+            "title": "Klipparens fasta programvara måste uppdateras",
+            "description": "Den fasta programvaran på {device_name} uppfyller inte integrationens kompatibilitetskrav. Uppdatera klipparens fasta programvara och vänta på en ny kompatibilitetsrapport."
+        },
+        "firmware_incompatible": {
+            "title": "Kompatibilitetsproblem med klipparens fasta programvara",
+            "description": "Kompatibilitetsrapporten för den fasta programvaran från {device_name} kunde inte kopplas till denna integration. Kontrollera att klipparens fasta programvara och TerraMow-integrationen har kompatibla versioner."
+        },
+        "firmware_integration_update_recommended": {
+            "title": "Uppdatering av TerraMow-integrationen rekommenderas",
+            "description": "{device_name} rapporterar en nyare kompatibilitetsversion för Home Assistant än denna integration stöder. Uppdatera TerraMow-integrationen till en kompatibel version."
+        },
+        "blade_maintenance_due": {
+            "title": "Dags för underhåll av kniven",
+            "description": "{device_name} – kniv: den sammanlagda användningstiden på {used_minutes} minuter har nått det rekommenderade serviceintervallet på {cycle_minutes} minuter. Utför underhåll på kniven. Nollställ sedan användningsräknaren med den befintliga återställningsknappen eller ett annat gränssnitt som enheten stöder. Varningen försvinner när den rapporterade räknaren är under intervallet."
+        },
+        "base_station_maintenance_due": {
+            "title": "Dags för underhåll av basstationen",
+            "description": "{device_name} – basstation: den sammanlagda användningstiden på {used_minutes} minuter har nått det rekommenderade serviceintervallet på {cycle_minutes} minuter. Rengör basstationen. Nollställ sedan användningsräknaren med den befintliga återställningsknappen eller ett annat gränssnitt som enheten stöder. Varningen försvinner när den rapporterade räknaren är under intervallet."
+        }
     }
 }
