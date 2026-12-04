@@ -42,6 +42,8 @@ class CompatibilityStatus:
 
 # 版本兼容性信息获取的数据点ID
 COMPATIBILITY_INFO_DP = 127
+# 设备发布版本信息；本集成只读取 version 字段。
+FIRMWARE_INFO_DP = 102
 
 # 维护周期常量 (单位: 分钟)
 # 刀盘推荐清洁周期: 240小时 = 240 * 60 = 14400分钟

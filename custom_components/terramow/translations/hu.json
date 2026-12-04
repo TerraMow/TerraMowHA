@@ -361,5 +361,27 @@
                 }
             }
         }
+    },
+    "issues": {
+        "firmware_upgrade_required": {
+            "title": "A fűnyíró firmware-ének frissítése szükséges",
+            "description": "A(z) {device_name} firmware-e nem felel meg az integráció kompatibilitási követelményeinek. Frissítse a fűnyíró firmware-ét, majd várja meg az új kompatibilitási jelentést."
+        },
+        "firmware_incompatible": {
+            "title": "A fűnyíró firmware-ének kompatibilitási problémája",
+            "description": "A(z) {device_name} firmware-kompatibilitási jelentését nem lehetett ehhez az integrációhoz illeszteni. Ellenőrizze, hogy a fűnyíró firmware-ének és a TerraMow-integrációnak a verziója kompatibilis-e."
+        },
+        "firmware_integration_update_recommended": {
+            "title": "A TerraMow-integráció frissítése javasolt",
+            "description": "A(z) {device_name} az integráció által támogatottnál újabb Home Assistant-kompatibilitási verziót jelent. Frissítse a TerraMow-integrációt egy kompatibilis kiadásra."
+        },
+        "blade_maintenance_due": {
+            "title": "A kés karbantartása esedékes",
+            "description": "{device_name} – kés: a(z) {used_minutes} percnyi összesített használat elérte a javasolt {cycle_minutes} perces karbantartási időközt. Végezze el a kés karbantartását. Ezután nullázza a használati számlálót a meglévő nullázógombbal vagy az eszköz más támogatott felületén. A figyelmeztetés megszűnik, ha a jelentett számláló az időköz alá csökken."
+        },
+        "base_station_maintenance_due": {
+            "title": "A bázisállomás karbantartása esedékes",
+            "description": "{device_name} – bázisállomás: a(z) {used_minutes} percnyi összesített használat elérte a javasolt {cycle_minutes} perces karbantartási időközt. Tisztítsa meg a bázisállomást. Ezután nullázza a használati számlálót a meglévő nullázógombbal vagy az eszköz más támogatott felületén. A figyelmeztetés megszűnik, ha a jelentett számláló az időköz alá csökken."
+        }
     }
 }

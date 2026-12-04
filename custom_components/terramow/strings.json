@@ -284,5 +284,27 @@
         }
       }
     }
+  },
+  "issues": {
+    "firmware_upgrade_required": {
+      "title": "Mower firmware update required",
+      "description": "The firmware on {device_name} does not meet this integration's compatibility requirements. Update the mower firmware, then wait for a new compatibility report."
+    },
+    "firmware_incompatible": {
+      "title": "Mower firmware compatibility problem",
+      "description": "The firmware compatibility report from {device_name} could not be matched to this integration. Check that the mower firmware and TerraMow integration versions are compatible."
+    },
+    "firmware_integration_update_recommended": {
+      "title": "TerraMow integration update recommended",
+      "description": "{device_name} reports a newer Home Assistant compatibility version than this integration supports. Update the TerraMow integration to a compatible release."
+    },
+    "blade_maintenance_due": {
+      "title": "Blade maintenance due",
+      "description": "The blade on {device_name} has accumulated {used_minutes} minutes of use, reaching the recommended service interval of {cycle_minutes} minutes. Service the blade, then reset its usage counter with the existing reset button or another supported device interface. This issue clears when the reported counter is below the interval."
+    },
+    "base_station_maintenance_due": {
+      "title": "Base station maintenance due",
+      "description": "The base station for {device_name} has accumulated {used_minutes} minutes of use, reaching the recommended service interval of {cycle_minutes} minutes. Clean the base station, then reset its usage counter with the existing reset button or another supported device interface. This issue clears when the reported counter is below the interval."
+    }
   }
 }

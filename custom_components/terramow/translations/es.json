@@ -361,5 +361,27 @@
                 }
             }
         }
+    },
+    "issues": {
+        "firmware_upgrade_required": {
+            "title": "Es necesario actualizar el firmware del cortacésped",
+            "description": "El firmware de {device_name} no cumple los requisitos de compatibilidad de esta integración. Actualiza el firmware del cortacésped y espera un nuevo informe de compatibilidad."
+        },
+        "firmware_incompatible": {
+            "title": "Problema de compatibilidad del firmware del cortacésped",
+            "description": "No se ha podido relacionar el informe de compatibilidad del firmware de {device_name} con esta integración. Comprueba que las versiones del firmware del cortacésped y de la integración TerraMow sean compatibles."
+        },
+        "firmware_integration_update_recommended": {
+            "title": "Se recomienda actualizar la integración TerraMow",
+            "description": "{device_name} informa de una versión de compatibilidad con Home Assistant más reciente de la que admite esta integración. Actualiza la integración TerraMow a una versión compatible."
+        },
+        "blade_maintenance_due": {
+            "title": "Mantenimiento de la cuchilla pendiente",
+            "description": "{device_name} – cuchilla: el uso acumulado de {used_minutes} minutos ha alcanzado el intervalo de mantenimiento recomendado de {cycle_minutes} minutos. Realiza el mantenimiento de la cuchilla. Después, reinicia el contador de uso con el botón de reinicio existente u otra interfaz compatible del dispositivo. Este aviso desaparece cuando el contador comunicado es inferior al intervalo."
+        },
+        "base_station_maintenance_due": {
+            "title": "Mantenimiento de la estación base pendiente",
+            "description": "{device_name} – estación base: el uso acumulado de {used_minutes} minutos ha alcanzado el intervalo de mantenimiento recomendado de {cycle_minutes} minutos. Limpia la estación base. Después, reinicia el contador de uso con el botón de reinicio existente u otra interfaz compatible del dispositivo. Este aviso desaparece cuando el contador comunicado es inferior al intervalo."
+        }
     }
 }
