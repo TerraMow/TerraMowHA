@@ -26,7 +26,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import TerraMowBasicData
+from . import TerraMowBasicData, async_get_entry_device
 from .const import (
     BASE_STATION_TIME_DP,
     BLADE_TIME_DP,
@@ -1499,9 +1499,14 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
         try:
             device_registry = dr.async_get(self.hass)
             device_identifier = ("TerraMowLawnMower", self.basic_data.stable_id)
+            entry_id = self.basic_data.config_entry_id
 
             # 查找设备并更新模型信息
-            device_entry = device_registry.async_get_device({device_identifier})
+            device_entry = (
+                async_get_entry_device(self.hass, entry_id, device_identifier)
+                if entry_id is not None
+                else None
+            )
             if device_entry:
                 device_registry.async_update_device(device_entry.id, model=model_name)
                 _LOGGER.info("Device registry updated with new model: %s", model_name)

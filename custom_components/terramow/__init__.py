@@ -16,7 +16,7 @@ from homeassistant.const import (
     ENTITY_MATCH_ALL,
     Platform,
 )
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
@@ -114,6 +114,8 @@ class TerraMowBasicData:
         ""  # Store the specific reason for compatibility check failure
     )
     identity_key: str | None = None
+    # The config entry that owns the device, for device registry lookups.
+    config_entry_id: str | None = None
 
     @property
     def stable_id(self) -> str:
@@ -221,6 +223,24 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
+@callback
+def async_get_entry_device(
+    hass: HomeAssistant, config_entry_id: str, identifier: tuple[str, str]
+) -> dr.DeviceEntry | None:
+    """Return the config entry's device that has the identifier.
+
+    Home Assistant 2026.11 deprecates the global ``async_get_device`` lookup,
+    because identifiers are only unique per config entry. Its replacements do
+    not exist in older supported versions; listing the entry's devices works
+    in all of them.
+    """
+    device_registry = dr.async_get(hass)
+    for device in dr.async_entries_for_config_entry(device_registry, config_entry_id):
+        if identifier in device.identifiers:
+            return device
+    return None
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     host = entry.data[CONF_HOST]
     password = entry.data[CONF_PASSWORD]
@@ -232,7 +252,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     new_identifier = ("TerraMowLawnMower", identity_key)
 
     # Search for the device with the old identifier
-    old_device_entry = device_registry.async_get_device({old_identifier})
+    old_device_entry = async_get_entry_device(hass, entry.entry_id, old_identifier)
 
     if old_device_entry:
         _LOGGER.info(
@@ -241,7 +261,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             "TerraMowLawnMower",  # Corrected typo in identifier
         )
         # Check if a device with the new identifier already exists to avoid conflicts
-        new_device_entry = device_registry.async_get_device({new_identifier})
+        new_device_entry = async_get_entry_device(hass, entry.entry_id, new_identifier)
         if new_device_entry:
             _LOGGER.warning(
                 "Cannot migrate device, a device with the new identifier already exists. Please remove the old device manually."
@@ -255,7 +275,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _LOGGER.info("Setting up TerraMow with host %s", host)
 
     basic_data = TerraMowBasicData(
-        host=host, password=password, identity_key=identity_key
+        host=host,
+        password=password,
+        identity_key=identity_key,
+        config_entry_id=entry.entry_id,
     )
 
     # Use hass.data instead of entry.runtime_data
