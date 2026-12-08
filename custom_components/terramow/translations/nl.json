@@ -361,5 +361,27 @@
                 }
             }
         }
+    },
+    "issues": {
+        "firmware_upgrade_required": {
+            "title": "Firmware-update van de maaier vereist",
+            "description": "De firmware van {device_name} voldoet niet aan de compatibiliteitseisen van deze integratie. Werk de maaierfirmware bij en wacht op een nieuw compatibiliteitsrapport."
+        },
+        "firmware_incompatible": {
+            "title": "Compatibiliteitsprobleem met de maaierfirmware",
+            "description": "Het firmwarecompatibiliteitsrapport van {device_name} kon niet aan deze integratie worden gekoppeld. Controleer of de versies van de maaierfirmware en de TerraMow-integratie compatibel zijn."
+        },
+        "firmware_integration_update_recommended": {
+            "title": "Update van de TerraMow-integratie aanbevolen",
+            "description": "{device_name} meldt een nieuwere Home Assistant-compatibiliteitsversie dan deze integratie ondersteunt. Werk de TerraMow-integratie bij naar een compatibele versie."
+        },
+        "blade_maintenance_due": {
+            "title": "Onderhoud van het mes nodig",
+            "description": "{device_name} – mes: de opgebouwde gebruiksduur van {used_minutes} minuten heeft het aanbevolen onderhoudsinterval van {cycle_minutes} minuten bereikt. Voer onderhoud aan het mes uit. Zet daarna de gebruiksteller terug met de bestaande resetknop of een andere ondersteunde apparaatinterface. Deze melding verdwijnt zodra de gemelde teller onder het interval ligt."
+        },
+        "base_station_maintenance_due": {
+            "title": "Onderhoud van het basisstation nodig",
+            "description": "{device_name} – basisstation: de opgebouwde gebruiksduur van {used_minutes} minuten heeft het aanbevolen onderhoudsinterval van {cycle_minutes} minuten bereikt. Reinig het basisstation. Zet daarna de gebruiksteller terug met de bestaande resetknop of een andere ondersteunde apparaatinterface. Deze melding verdwijnt zodra de gemelde teller onder het interval ligt."
+        }
     }
 }

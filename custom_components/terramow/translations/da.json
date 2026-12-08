@@ -361,5 +361,27 @@
                 }
             }
         }
+    },
+    "issues": {
+        "firmware_upgrade_required": {
+            "title": "Plæneklipperens firmware skal opdateres",
+            "description": "Firmwaren på {device_name} opfylder ikke denne integrations kompatibilitetskrav. Opdater plæneklipperens firmware, og vent på en ny kompatibilitetsrapport."
+        },
+        "firmware_incompatible": {
+            "title": "Problem med plæneklipperens firmwarekompatibilitet",
+            "description": "Firmwarekompatibilitetsrapporten fra {device_name} kunne ikke matches med denne integration. Kontrollér, at plæneklipperens firmware og TerraMow-integrationen har kompatible versioner."
+        },
+        "firmware_integration_update_recommended": {
+            "title": "Opdatering af TerraMow-integrationen anbefales",
+            "description": "{device_name} rapporterer en nyere kompatibilitetsversion til Home Assistant, end denne integration understøtter. Opdater TerraMow-integrationen til en kompatibel udgave."
+        },
+        "blade_maintenance_due": {
+            "title": "Tid til vedligeholdelse af kniven",
+            "description": "{device_name} – kniv: brugstiden på {used_minutes} minutter har nået det anbefalede serviceinterval på {cycle_minutes} minutter. Vedligehold kniven. Nulstil derefter brugstælleren med den eksisterende nulstillingsknap eller en anden understøttet enhedsgrænseflade. Advarslen forsvinder, når den rapporterede tæller er under intervallet."
+        },
+        "base_station_maintenance_due": {
+            "title": "Tid til vedligeholdelse af basestationen",
+            "description": "{device_name} – basestation: brugstiden på {used_minutes} minutter har nået det anbefalede serviceinterval på {cycle_minutes} minutter. Rengør basestationen. Nulstil derefter brugstælleren med den eksisterende nulstillingsknap eller en anden understøttet enhedsgrænseflade. Advarslen forsvinder, når den rapporterede tæller er under intervallet."
+        }
     }
 }

@@ -361,5 +361,27 @@
                 }
             }
         }
+    },
+    "issues": {
+        "firmware_upgrade_required": {
+            "title": "Reikia atnaujinti vejapjovės programinę aparatinę įrangą",
+            "description": "Įrenginio {device_name} programinė aparatinė įranga neatitinka šios integracijos suderinamumo reikalavimų. Atnaujinkite vejapjovės programinę aparatinę įrangą ir palaukite naujos suderinamumo ataskaitos."
+        },
+        "firmware_incompatible": {
+            "title": "Vejapjovės programinės aparatinės įrangos suderinamumo problema",
+            "description": "Įrenginio {device_name} programinės aparatinės įrangos suderinamumo ataskaitos nepavyko susieti su šia integracija. Patikrinkite, ar vejapjovės programinės aparatinės įrangos ir TerraMow integracijos versijos yra suderinamos."
+        },
+        "firmware_integration_update_recommended": {
+            "title": "Rekomenduojama atnaujinti TerraMow integraciją",
+            "description": "{device_name} praneša apie naujesnę Home Assistant suderinamumo versiją, nei palaiko ši integracija. Atnaujinkite TerraMow integraciją į suderinamą leidimą."
+        },
+        "blade_maintenance_due": {
+            "title": "Atėjo laikas peilio priežiūrai",
+            "description": "{device_name} – peilis: sukauptas {used_minutes} minučių naudojimo laikas pasiekė rekomenduojamą {cycle_minutes} minučių priežiūros intervalą. Atlikite peilio priežiūrą. Tada nustatykite naudojimo skaitiklį į nulį esamu atkūrimo mygtuku arba per kitą palaikomą įrenginio sąsają. Pranešimas išnyksta, kai praneštas skaitiklis tampa mažesnis už intervalą."
+        },
+        "base_station_maintenance_due": {
+            "title": "Atėjo laikas bazinės stoties priežiūrai",
+            "description": "{device_name} – bazinė stotis: sukauptas {used_minutes} minučių naudojimo laikas pasiekė rekomenduojamą {cycle_minutes} minučių priežiūros intervalą. Išvalykite bazinę stotį. Tada nustatykite naudojimo skaitiklį į nulį esamu atkūrimo mygtuku arba per kitą palaikomą įrenginio sąsają. Pranešimas išnyksta, kai praneštas skaitiklis tampa mažesnis už intervalą."
+        }
     }
 }
