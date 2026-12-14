@@ -13,10 +13,12 @@ easy to find for automations. The selects and numbers are configuration entities
 The lawn mower entity can start, pause, and dock the robot. Its activity
 (`docked`, `mowing`, `paused`, `returning`, or `error`) follows the mission state
 reported by the robot. A current fault sets it to `error` (see
-[Events and faults](#events-and-faults)). It also shows `error` when the
-connection to the robot fails or is lost unexpectedly, until the connection is
-restored. The `back_to_station_reason` attribute explains why the robot is
-returning to the station, and `active_faults` lists the current faults.
+[Events and faults](#events-and-faults)). When the connection to the robot
+fails or is lost, for example because the robot is powered off for winter
+storage, the entity is unavailable instead, like the other TerraMow entities,
+until the connection is restored. The `back_to_station_reason` attribute
+explains why the robot is returning to the station, and `active_faults` lists
+the current faults.
 
 ### Command confirmation
 

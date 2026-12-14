@@ -323,7 +323,9 @@ async def test_connect_timeout_closes_the_attempt_and_retries(
     # aiomqtt gives up waiting for CONNACK; the attempt is closed and retried.
     await _until(lambda: len(broker.connections) >= 2)
     await _until(broker.connections[0].closed.is_set, timeout=2.0)
-    assert mower.activity == LawnMowerActivity.ERROR
+    # Unreachable is unavailable, not a fault.
+    assert not mower.available
+    assert mower.activity != LawnMowerActivity.ERROR
 
     broker.connack_gate.set()
     await _until(lambda: mower.mqtt_connected)
@@ -371,8 +373,8 @@ async def test_refused_subscription_fails_the_session(
     await _until(lambda: len(broker.connections) >= 2)
 
     await _until(broker.connections[0].closed.is_set, timeout=2.0)
-    assert not mower.mqtt_connected
-    assert mower.activity == LawnMowerActivity.ERROR
+    assert not mower.available
+    assert mower.activity != LawnMowerActivity.ERROR
     # Nothing was requested on a session that never became ready.
     assert not broker.connections[0].published
     await _stop(mower)
@@ -383,9 +385,18 @@ async def test_lost_connection_reconnects(
 ) -> None:
     mower.start_mqtt_client()
     await _until(lambda: mower.mqtt_connected)
+    assert mower.available
 
+    broker.connack_gate = asyncio.Event()  # hold the reconnect back
     broker.connections[0].writer.close()  # the broker drops the client
+    await _until(lambda: len(broker.connections) == 2)
+    # A lost connection is unavailable, not a fault.
+    assert not mower.available
+    assert mower.activity != LawnMowerActivity.ERROR
+
+    broker.connack_gate.set()
     await _until(lambda: len(broker.connections) == 2 and mower.mqtt_connected)
+    assert mower.available
 
     await _stop(mower)
 

@@ -437,6 +437,16 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
         return f"lawn_mower.terramow@{self.basic_data.stable_id}"
 
     @property
+    def available(self) -> bool:
+        """Available only while the MQTT session is connected.
+
+        A mower that cannot be reached (powered off, out of Wi-Fi range) is
+        unavailable, as the other TerraMow entities are; ``error`` is kept for
+        faults that the robot itself reports.
+        """
+        return self.mqtt_connected
+
+    @property
     def activity(self) -> LawnMowerActivity:
         """Return the current activity of the lawn mower."""
         return self._activity
@@ -905,7 +915,7 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
             await self._async_close_connection(connection)
             if ready:
                 # A lost session reconnects after the base delay, like paho's
-                # loop_forever() did; on_mqtt_disconnect sets ERROR.
+                # loop_forever() did; on_mqtt_disconnect marks it unavailable.
                 _LOGGER.warning(
                     "MQTT connection lost: %s", error or "closed by the broker"
                 )
@@ -927,9 +937,8 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
                         consecutive_failures,
                         error,
                     )
-                # 设置错误状态
-                self.activity = LawnMowerActivity.ERROR
-                self.schedule_update_ha_state()
+                # The entity is already unavailable: mqtt_connected is False
+                # until a session is ready.
             # 指数退避，封顶 MQTT_RECONNECT_MAX_DELAY。
             await asyncio.sleep(
                 min(
@@ -979,8 +988,7 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
             self._battery_status_fresh = False
             self.hass.add_job(async_dispatcher_send, self.hass, self.map_status_signal)
             _LOGGER.error(f"MQTT connection failed with code {rc}")
-            # 设置错误状态
-            self.activity = LawnMowerActivity.ERROR
+            # Unavailable, not ERROR: the robot reported no fault.
             self.schedule_update_ha_state()
 
     def on_mqtt_disconnect(self, _client, _userdata, rc):  # type: ignore[misc]
@@ -997,9 +1005,8 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
         self.hass.add_job(self.schedule.reset_connection)
         if rc != 0:
             _LOGGER.warning(f"Unexpected MQTT disconnection: {rc}")
-            # 断开连接后自动重连
-            # 设置错误状态
-            self.activity = LawnMowerActivity.ERROR
+            # 断开连接后自动重连。Unavailable, not ERROR: the robot reported
+            # no fault, and the activity is recomputed on reconnect.
             self.schedule_update_ha_state()
 
     def on_mqtt_message(self, _client, _userdata, msg):  # type: ignore[misc]

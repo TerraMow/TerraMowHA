@@ -43,6 +43,7 @@ async def test_service_propagates_start_rejection(hass: HomeAssistant) -> None:
     entity = TerraMowLawnMowerEntity(TerraMowBasicData("192.0.2.86", ""), hass)
     entity.mqtt_client = MagicMock()
     entity.mqtt_client.is_connected.return_value = True
+    entity.mqtt_connected = True  # HA only calls services on available entities
     entity._last_control_time = -100
 
     def publish(topic: str, payload: str) -> SimpleNamespace:
@@ -325,3 +326,35 @@ async def test_nearby_different_history_does_not_replace_live_event(
     )
     assert mower.feedback.latest_event["code"] == 135
     assert mower.feedback._last_live_event[1] == 135
+
+
+async def test_lost_connection_is_unavailable_not_a_fault(
+    hass: HomeAssistant, mower: TerraMowLawnMowerEntity
+) -> None:
+    """A mower that cannot be reached, e.g. powered off for winter, is no fault."""
+    mower.on_mqtt_connect(mower.mqtt_client, None, None, 0)
+    await mower.on_mission_status(
+        '{"mission":"MISSION_GLOBAL_CLEAN","state":"MISSION_STATE_RUNNING","has_error":false}'
+    )
+    assert mower.available
+    assert mower.activity == LawnMowerActivity.MOWING
+
+    mower.on_mqtt_disconnect(mower.mqtt_client, None, 1)
+    await hass.async_block_till_done()
+    assert not mower.available
+    assert mower.activity != LawnMowerActivity.ERROR
+    mower.schedule_update_ha_state.assert_called()
+
+    mower.on_mqtt_connect(mower.mqtt_client, None, None, 0)
+    await hass.async_block_till_done()
+    assert mower.available
+    assert mower.activity == LawnMowerActivity.MOWING
+
+
+async def test_refused_connection_is_unavailable_not_a_fault(
+    hass: HomeAssistant, mower: TerraMowLawnMowerEntity
+) -> None:
+    mower.on_mqtt_connect(mower.mqtt_client, None, None, 5)
+    await hass.async_block_till_done()
+    assert not mower.available
+    assert mower.activity == LawnMowerActivity.DOCKED
