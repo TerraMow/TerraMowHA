@@ -10,9 +10,9 @@
 
 割草机实体支持启动、暂停和回充。活动状态（`docked`、`mowing`、`paused`、
 `returning`、`error`）跟随机器人上报的任务状态。当前故障会使它显示 `error`
-（见[事件与故障](#事件与故障)）。与机器人的连接失败或意外断开时，它也会显示 `error`，
-直到连接恢复。属性 `back_to_station_reason` 说明返回基站的原因，`active_faults`
-列出当前故障。
+（见[事件与故障](#事件与故障)）。与机器人的连接失败或断开时（例如冬季存放而关机），
+它与其他 TerraMow 实体一样显示为不可用，而不是 `error`，直到连接恢复。
+属性 `back_to_station_reason` 说明返回基站的原因，`active_faults` 列出当前故障。
 
 ### 命令确认
 
