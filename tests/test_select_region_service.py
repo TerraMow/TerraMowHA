@@ -6,13 +6,18 @@ from unittest.mock import MagicMock
 
 import pytest
 import voluptuous as vol
-from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.core import Context, HomeAssistant
+from homeassistant.exceptions import (
+    HomeAssistantError,
+    ServiceValidationError,
+    Unauthorized,
+    UnknownUser,
+)
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry, MockUser
 
 from custom_components.terramow import TerraMowBasicData
 from custom_components.terramow.const import DOMAIN
@@ -56,11 +61,19 @@ async def mower(hass: HomeAssistant) -> TerraMowLawnMowerEntity:
     return entity
 
 
-async def _call(hass: HomeAssistant, region_ids, entity_id=ENTITY_ID, **target) -> None:
+async def _call(
+    hass: HomeAssistant, region_ids, entity_id=ENTITY_ID, user_id=None, **target
+) -> None:
     data = {"region_ids": region_ids, **target}
     if entity_id is not None:
         data["entity_id"] = entity_id
-    await hass.services.async_call(DOMAIN, "start_select_region", data, blocking=True)
+    await hass.services.async_call(
+        DOMAIN,
+        "start_select_region",
+        data,
+        blocking=True,
+        context=Context(user_id=user_id),
+    )
 
 
 def _register_mower(hass: HomeAssistant, area_id: str | None = None) -> str:
@@ -261,3 +274,72 @@ async def test_zone_ids_skip_malformed_map_entries(
 
     mower._map_info = {}
     assert mower.zone_ids == set()
+
+
+# --------------------------------------------------------------------------
+# Permissions, as for Home Assistant's entity services
+# --------------------------------------------------------------------------
+
+
+async def test_admin_user_may_start_zones(
+    hass: HomeAssistant, mower: TerraMowLawnMowerEntity, hass_admin_user: MockUser
+) -> None:
+    await _call(hass, [1], user_id=hass_admin_user.id)
+    assert len(_sent(mower)) == 1
+
+
+async def test_read_only_user_is_rejected(
+    hass: HomeAssistant, mower: TerraMowLawnMowerEntity, hass_read_only_user: MockUser
+) -> None:
+    with pytest.raises(Unauthorized):
+        await _call(hass, [1], user_id=hass_read_only_user.id)
+    mower.mqtt_client.publish.assert_not_called()
+
+
+async def test_read_only_user_is_rejected_for_a_device_target(
+    hass: HomeAssistant, mower: TerraMowLawnMowerEntity, hass_read_only_user: MockUser
+) -> None:
+    device_id = _register_mower(hass)
+
+    with pytest.raises(Unauthorized):
+        await _call(
+            hass,
+            [1],
+            entity_id=None,
+            user_id=hass_read_only_user.id,
+            device_id=device_id,
+        )
+    mower.mqtt_client.publish.assert_not_called()
+
+
+async def test_user_with_control_permission_may_start_zones(
+    hass: HomeAssistant, mower: TerraMowLawnMowerEntity
+) -> None:
+    user = MockUser().add_to_hass(hass)
+    user.mock_policy({"entities": {"entity_ids": {ENTITY_ID: True}}})
+
+    await _call(hass, [2], user_id=user.id)
+    mower._last_control_time = -100  # commands must be a second apart
+    await _call(hass, [3], entity_id="all", user_id=user.id)
+
+    assert [command["select_region_clean"] for _, command in _sent(mower)] == [
+        {"region_ids": [2]},
+        {"region_ids": [3]},
+    ]
+
+
+async def test_all_reaches_only_mowers_the_user_may_control(
+    hass: HomeAssistant, mower: TerraMowLawnMowerEntity, hass_read_only_user: MockUser
+) -> None:
+    with pytest.raises(ServiceValidationError) as err:
+        await _call(hass, [1], entity_id="all", user_id=hass_read_only_user.id)
+    assert err.value.translation_key == "mower_not_found"
+    mower.mqtt_client.publish.assert_not_called()
+
+
+async def test_unknown_user_is_rejected(
+    hass: HomeAssistant, mower: TerraMowLawnMowerEntity
+) -> None:
+    with pytest.raises(UnknownUser):
+        await _call(hass, [1], user_id="no-such-user")
+    mower.mqtt_client.publish.assert_not_called()

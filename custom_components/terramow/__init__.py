@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import logging
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
 import voluptuous as vol
+from homeassistant.auth.permissions.const import POLICY_CONTROL
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     ATTR_ENTITY_ID,
@@ -17,7 +19,11 @@ from homeassistant.const import (
     Platform,
 )
 from homeassistant.core import HomeAssistant, ServiceCall, callback
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import (
+    ServiceValidationError,
+    Unauthorized,
+    UnknownUser,
+)
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.typing import ConfigType
@@ -199,14 +205,39 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the integration's services once, independent of entries."""
 
     async def async_start_select_region(call: ServiceCall) -> None:
-        """Start mowing the given zones on each targeted mower."""
+        """Start mowing the given zones on each targeted mower.
+
+        Permissions follow Home Assistant's entity services: calls without a
+        user (system, automations) and admins are not restricted; other users
+        need control permission. With ``all`` they reach only the mowers they
+        may control; any explicitly or indirectly targeted entity they may not
+        control rejects the call.
+        """
+        may_control = await _async_control_check(hass, call)
         match_all = call.data.get(ATTR_ENTITY_ID) == ENTITY_MATCH_ALL
         targets = set() if match_all else _targeted_entity_ids(hass, call)
+        if may_control is not None:
+            for entity_id in targets:
+                if not may_control(entity_id, POLICY_CONTROL):
+                    raise Unauthorized(
+                        context=call.context,
+                        entity_id=entity_id,
+                        permission=POLICY_CONTROL,
+                    )
         mowers = [
             basic_data.lawn_mower
             for basic_data in hass.data.get(DOMAIN, {}).values()
             if basic_data.lawn_mower is not None
-            and (match_all or basic_data.lawn_mower.entity_id in targets)
+            and (
+                basic_data.lawn_mower.entity_id in targets
+                or (
+                    match_all
+                    and (
+                        may_control is None
+                        or may_control(basic_data.lawn_mower.entity_id, POLICY_CONTROL)
+                    )
+                )
+            )
         ]
         if not mowers:
             raise ServiceValidationError(
@@ -222,6 +253,20 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         schema=START_SELECT_REGION_SCHEMA,
     )
     return True
+
+
+async def _async_control_check(
+    hass: HomeAssistant, call: ServiceCall
+) -> Callable[[str, str], bool] | None:
+    """The caller's entity permission check, or None when unrestricted."""
+    if not call.context.user_id:
+        return None
+    user = await hass.auth.async_get_user(call.context.user_id)
+    if user is None:
+        raise UnknownUser(context=call.context)
+    if user.is_admin:
+        return None
+    return user.permissions.check_entity
 
 
 @callback
