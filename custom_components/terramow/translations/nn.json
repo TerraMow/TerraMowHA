@@ -244,6 +244,9 @@
             },
             "schedule_sunday": {
                 "name": "Klippeplan - sundag"
+            },
+            "thorough_corner_cutting": {
+                "name": "Grundig hjørneklipping"
             }
         },
         "camera": {
@@ -307,6 +310,14 @@
                     "main_direction_mode_multiple": "Dobbel",
                     "main_direction_mode_auto_rotate": "Auto–roterer"
                 }
+            },
+            "high_grass_edge_trim_mode": {
+                "name": "Kanttrimming i høgt gras",
+                "state": {
+                    "disabled": "Av",
+                    "standard": "Standard",
+                    "enhanced": "Forsterka"
+                }
             }
         },
         "number": {
@@ -334,6 +345,30 @@
         }
     },
     "exceptions": {
+        "map_edit_busy": {
+            "message": "TerraMow stadfestar framleis den førre endringa av kartinnstillinga."
+        },
+        "map_edit_failed": {
+            "message": "Gressklipparen avviste endringa av kartinnstillinga (kode {code})."
+        },
+        "map_edit_invalid_option": {
+            "message": "Ukjend modus for kanttrimming i høgt gras: {option}"
+        },
+        "map_edit_no_map": {
+            "message": "Det finst ikkje noko gjeldande kart å endre."
+        },
+        "map_edit_no_reply": {
+            "message": "Gressklipparen svarte ikkje på endringa av kartinnstillinga."
+        },
+        "map_edit_not_applied": {
+            "message": "Kartet viser framleis den førre innstillinga etter endringa (kode {code})."
+        },
+        "map_edit_not_confirmed": {
+            "message": "Gressklipparen sende ikkje noko oppdatert kart som stadfestar endringa (kode {code})."
+        },
+        "map_edit_unsupported": {
+            "message": "Fastvara til denne gressklipparen støttar ikkje endring av denne innstillinga per kart."
+        },
         "mower_not_found": {
             "message": "Ingen TerraMow-gressklipper samsvarar med målet."
         },

@@ -244,6 +244,9 @@
             },
             "schedule_sunday": {
                 "name": "Zeitplan - Sonntag"
+            },
+            "thorough_corner_cutting": {
+                "name": "Gründliches Eckenmähen"
             }
         },
         "camera": {
@@ -307,6 +310,14 @@
                     "main_direction_mode_multiple": "Doppelt",
                     "main_direction_mode_auto_rotate": "Automatisch drehend"
                 }
+            },
+            "high_grass_edge_trim_mode": {
+                "name": "Randschnitt bei hohem Gras",
+                "state": {
+                    "disabled": "Aus",
+                    "standard": "Standard",
+                    "enhanced": "Verstärkt"
+                }
             }
         },
         "number": {
@@ -334,6 +345,30 @@
         }
     },
     "exceptions": {
+        "map_edit_busy": {
+            "message": "TerraMow bestätigt noch die vorherige Änderung der Karteneinstellung."
+        },
+        "map_edit_failed": {
+            "message": "Der Rasenmäher hat die Änderung der Karteneinstellung abgelehnt (Code {code})."
+        },
+        "map_edit_invalid_option": {
+            "message": "Unbekannter Modus für den Randschnitt bei hohem Gras: {option}"
+        },
+        "map_edit_no_map": {
+            "message": "Es ist keine aktuelle Karte zum Ändern verfügbar."
+        },
+        "map_edit_no_reply": {
+            "message": "Der Rasenmäher hat auf die Änderung der Karteneinstellung nicht geantwortet."
+        },
+        "map_edit_not_applied": {
+            "message": "Die Karte zeigt nach der Änderung weiterhin die vorherige Einstellung (Code {code})."
+        },
+        "map_edit_not_confirmed": {
+            "message": "Der Rasenmäher hat keine aktualisierte Karte zur Bestätigung gesendet (Code {code})."
+        },
+        "map_edit_unsupported": {
+            "message": "Die Firmware dieses Rasenmähers unterstützt diese Einstellung nicht pro Karte."
+        },
         "mower_not_found": {
             "message": "Kein TerraMow-Rasenmäher passt zum Ziel."
         },

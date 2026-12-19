@@ -244,6 +244,9 @@
             },
             "schedule_sunday": {
                 "name": "Programa de corte - domingo"
+            },
+            "thorough_corner_cutting": {
+                "name": "Corte minucioso de esquinas"
             }
         },
         "camera": {
@@ -307,6 +310,14 @@
                     "main_direction_mode_multiple": "Dual",
                     "main_direction_mode_auto_rotate": "Auto–rotante"
                 }
+            },
+            "high_grass_edge_trim_mode": {
+                "name": "Recorte de bordes en hierba alta",
+                "state": {
+                    "disabled": "Desactivado",
+                    "standard": "Estándar",
+                    "enhanced": "Reforzado"
+                }
             }
         },
         "number": {
@@ -334,6 +345,30 @@
         }
     },
     "exceptions": {
+        "map_edit_busy": {
+            "message": "TerraMow todavía está confirmando el cambio anterior del ajuste del mapa."
+        },
+        "map_edit_failed": {
+            "message": "El cortacésped rechazó el cambio del ajuste del mapa (código {code})."
+        },
+        "map_edit_invalid_option": {
+            "message": "Modo de recorte de bordes en hierba alta desconocido: {option}"
+        },
+        "map_edit_no_map": {
+            "message": "No hay ningún mapa actual que cambiar."
+        },
+        "map_edit_no_reply": {
+            "message": "El cortacésped no respondió al cambio del ajuste del mapa."
+        },
+        "map_edit_not_applied": {
+            "message": "El mapa sigue mostrando el ajuste anterior tras el cambio (código {code})."
+        },
+        "map_edit_not_confirmed": {
+            "message": "El cortacésped no envió un mapa actualizado que confirme el cambio (código {code})."
+        },
+        "map_edit_unsupported": {
+            "message": "El firmware de este cortacésped no permite cambiar este ajuste por mapa."
+        },
         "mower_not_found": {
             "message": "Ningún cortacésped TerraMow coincide con el destino."
         },

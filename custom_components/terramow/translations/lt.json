@@ -244,6 +244,9 @@
             },
             "schedule_sunday": {
                 "name": "Pjovimo tvarkaraštis - sekmadienis"
+            },
+            "thorough_corner_cutting": {
+                "name": "Kruopštus kampų pjovimas"
             }
         },
         "camera": {
@@ -307,6 +310,14 @@
                     "main_direction_mode_multiple": "dvigubas",
                     "main_direction_mode_auto_rotate": "Auto pasisukimas"
                 }
+            },
+            "high_grass_edge_trim_mode": {
+                "name": "Kraštų apipjovimas aukštoje žolėje",
+                "state": {
+                    "disabled": "Išjungta",
+                    "standard": "Standartinis",
+                    "enhanced": "Sustiprintas"
+                }
             }
         },
         "number": {
@@ -334,6 +345,30 @@
         }
     },
     "exceptions": {
+        "map_edit_busy": {
+            "message": "TerraMow dar tvirtina ankstesnį žemėlapio nustatymo pakeitimą."
+        },
+        "map_edit_failed": {
+            "message": "Žoliapjovė atmetė žemėlapio nustatymo pakeitimą (kodas {code})."
+        },
+        "map_edit_invalid_option": {
+            "message": "Nežinomas kraštų apipjovimo aukštoje žolėje režimas: {option}"
+        },
+        "map_edit_no_map": {
+            "message": "Nėra dabartinio žemėlapio, kurį būtų galima keisti."
+        },
+        "map_edit_no_reply": {
+            "message": "Žoliapjovė neatsakė į žemėlapio nustatymo pakeitimą."
+        },
+        "map_edit_not_applied": {
+            "message": "Po pakeitimo žemėlapis vis dar rodo ankstesnį nustatymą (kodas {code})."
+        },
+        "map_edit_not_confirmed": {
+            "message": "Žoliapjovė neatsiuntė atnaujinto žemėlapio pakeitimui patvirtinti (kodas {code})."
+        },
+        "map_edit_unsupported": {
+            "message": "Šios žoliapjovės programinė įranga nepalaiko šio nustatymo keitimo kiekvienam žemėlapiui."
+        },
         "mower_not_found": {
             "message": "Jokia TerraMow žoliapjovė neatitinka tikslo."
         },

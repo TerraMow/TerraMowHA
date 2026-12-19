@@ -244,6 +244,9 @@
             },
             "schedule_sunday": {
                 "name": "Leikkuuaikataulu - sunnuntai"
+            },
+            "thorough_corner_cutting": {
+                "name": "Perusteellinen kulmien leikkuu"
             }
         },
         "camera": {
@@ -307,6 +310,14 @@
                     "main_direction_mode_multiple": "Kaksois",
                     "main_direction_mode_auto_rotate": "Automaattinen kierto"
                 }
+            },
+            "high_grass_edge_trim_mode": {
+                "name": "Reunojen viimeistely korkeassa ruohossa",
+                "state": {
+                    "disabled": "Pois",
+                    "standard": "Vakio",
+                    "enhanced": "Tehostettu"
+                }
             }
         },
         "number": {
@@ -334,6 +345,30 @@
         }
     },
     "exceptions": {
+        "map_edit_busy": {
+            "message": "TerraMow vahvistaa vielä edellistä kartta-asetuksen muutosta."
+        },
+        "map_edit_failed": {
+            "message": "Leikkuri hylkäsi kartta-asetuksen muutoksen (koodi {code})."
+        },
+        "map_edit_invalid_option": {
+            "message": "Tuntematon korkean ruohon reunaviimeistelyn tila: {option}"
+        },
+        "map_edit_no_map": {
+            "message": "Muutettavaa nykyistä karttaa ei ole saatavilla."
+        },
+        "map_edit_no_reply": {
+            "message": "Leikkuri ei vastannut kartta-asetuksen muutokseen."
+        },
+        "map_edit_not_applied": {
+            "message": "Kartta näyttää muutoksen jälkeen yhä aiemman asetuksen (koodi {code})."
+        },
+        "map_edit_not_confirmed": {
+            "message": "Leikkuri ei lähettänyt päivitettyä karttaa muutoksen vahvistamiseksi (koodi {code})."
+        },
+        "map_edit_unsupported": {
+            "message": "Tämän leikkurin laiteohjelmisto ei tue tämän asetuksen muuttamista karttakohtaisesti."
+        },
         "mower_not_found": {
             "message": "Mikään TerraMow-leikkuri ei vastaa kohdetta."
         },

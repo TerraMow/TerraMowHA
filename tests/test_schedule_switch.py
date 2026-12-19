@@ -70,7 +70,12 @@ async def test_platform_adds_stable_switch(
 
     await async_setup_entry(hass, entry, add_entities)
 
-    entities = add_entities.call_args.args[0]
+    # The platform also adds the map-level corner cutting switch (#124).
+    entities = [
+        entity
+        for entity in add_entities.call_args.args[0]
+        if isinstance(entity, TerraMowScheduleSwitch)
+    ]
     switch = entities[0]
     assert isinstance(switch, TerraMowScheduleSwitch)
     assert switch.unique_id == f"lawn_mower.terramow@{mower.host}.schedule"

@@ -21,6 +21,7 @@ from .const import (
     MOW_SPEED_TYPE_MEDIUM,
     MOW_SPEED_TYPES,
 )
+from .map_settings import TerraMowHighGrassEdgeTrimSelect
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -39,6 +40,7 @@ async def async_setup_entry(
         MowSpeedSelect(basic_data, hass),
         BladeSpeedSelect(basic_data, hass),
         MainDirectionModeSelect(basic_data, hass),
+        TerraMowHighGrassEdgeTrimSelect(basic_data, hass),
     ]
 
     async_add_entities(entities)

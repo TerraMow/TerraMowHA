@@ -206,6 +206,9 @@
       },
       "schedule_sunday": {
         "name": "Sunday Schedule"
+      },
+      "thorough_corner_cutting": {
+        "name": "Thorough corner cutting"
       }
     },
     "camera": {
@@ -253,10 +256,42 @@
           "mow_speed_type_adaptive_high": "Adaptive",
           "mow_speed_type_auto": "Auto Speed"
         }
+      },
+      "high_grass_edge_trim_mode": {
+        "name": "High-grass edge trim",
+        "state": {
+          "disabled": "Disabled",
+          "standard": "Standard",
+          "enhanced": "Enhanced"
+        }
       }
     }
   },
   "exceptions": {
+    "map_edit_busy": {
+      "message": "TerraMow is still confirming the previous map setting change."
+    },
+    "map_edit_failed": {
+      "message": "The mower rejected the map setting change (code {code})."
+    },
+    "map_edit_invalid_option": {
+      "message": "Unknown high-grass edge trim mode: {option}"
+    },
+    "map_edit_no_map": {
+      "message": "No current map is available to change."
+    },
+    "map_edit_no_reply": {
+      "message": "The mower did not reply to the map setting change."
+    },
+    "map_edit_not_applied": {
+      "message": "The map still shows the previous setting after the change (code {code})."
+    },
+    "map_edit_not_confirmed": {
+      "message": "The mower sent no updated map to confirm the change (code {code})."
+    },
+    "map_edit_unsupported": {
+      "message": "This mower's firmware does not support changing this setting per map."
+    },
     "mower_not_found": {
       "message": "No TerraMow mower matches the target."
     },

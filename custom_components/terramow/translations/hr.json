@@ -244,6 +244,9 @@
             },
             "schedule_sunday": {
                 "name": "Raspored košnje - nedjelja"
+            },
+            "thorough_corner_cutting": {
+                "name": "Temeljita košnja kutova"
             }
         },
         "camera": {
@@ -307,6 +310,14 @@
                     "main_direction_mode_multiple": "Dvostruko",
                     "main_direction_mode_auto_rotate": "Auto–rotacija"
                 }
+            },
+            "high_grass_edge_trim_mode": {
+                "name": "Obrezivanje rubova u visokoj travi",
+                "state": {
+                    "disabled": "Isključeno",
+                    "standard": "Standardno",
+                    "enhanced": "Pojačano"
+                }
             }
         },
         "number": {
@@ -334,6 +345,30 @@
         }
     },
     "exceptions": {
+        "map_edit_busy": {
+            "message": "TerraMow još potvrđuje prethodnu promjenu postavke karte."
+        },
+        "map_edit_failed": {
+            "message": "Kosilica je odbila promjenu postavke karte (kod {code})."
+        },
+        "map_edit_invalid_option": {
+            "message": "Nepoznat način obrezivanja rubova u visokoj travi: {option}"
+        },
+        "map_edit_no_map": {
+            "message": "Nije dostupna trenutačna karta za promjenu."
+        },
+        "map_edit_no_reply": {
+            "message": "Kosilica nije odgovorila na promjenu postavke karte."
+        },
+        "map_edit_not_applied": {
+            "message": "Karta nakon promjene i dalje prikazuje prethodnu postavku (kod {code})."
+        },
+        "map_edit_not_confirmed": {
+            "message": "Kosilica nije poslala ažuriranu kartu kao potvrdu promjene (kod {code})."
+        },
+        "map_edit_unsupported": {
+            "message": "Firmver ove kosilice ne podržava promjenu ove postavke po karti."
+        },
         "mower_not_found": {
             "message": "Nijedna TerraMow kosilica ne odgovara cilju."
         },

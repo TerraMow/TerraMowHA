@@ -244,6 +244,9 @@
             },
             "schedule_sunday": {
                 "name": "Urnik košnje - nedelja"
+            },
+            "thorough_corner_cutting": {
+                "name": "Temeljita košnja vogalov"
             }
         },
         "camera": {
@@ -307,6 +310,14 @@
                     "main_direction_mode_multiple": "Dvojna smer",
                     "main_direction_mode_auto_rotate": "Samodejno vrtenje"
                 }
+            },
+            "high_grass_edge_trim_mode": {
+                "name": "Obrezovanje robov v visoki travi",
+                "state": {
+                    "disabled": "Izklopljeno",
+                    "standard": "Standardno",
+                    "enhanced": "Okrepljeno"
+                }
             }
         },
         "number": {
@@ -334,6 +345,30 @@
         }
     },
     "exceptions": {
+        "map_edit_busy": {
+            "message": "TerraMow še potrjuje prejšnjo spremembo nastavitve zemljevida."
+        },
+        "map_edit_failed": {
+            "message": "Kosilnica je zavrnila spremembo nastavitve zemljevida (koda {code})."
+        },
+        "map_edit_invalid_option": {
+            "message": "Neznan način obrezovanja robov v visoki travi: {option}"
+        },
+        "map_edit_no_map": {
+            "message": "Na voljo ni trenutnega zemljevida za spremembo."
+        },
+        "map_edit_no_reply": {
+            "message": "Kosilnica se ni odzvala na spremembo nastavitve zemljevida."
+        },
+        "map_edit_not_applied": {
+            "message": "Zemljevid po spremembi še vedno kaže prejšnjo nastavitev (koda {code})."
+        },
+        "map_edit_not_confirmed": {
+            "message": "Kosilnica ni poslala posodobljenega zemljevida kot potrditev spremembe (koda {code})."
+        },
+        "map_edit_unsupported": {
+            "message": "Vdelana programska oprema te kosilnice ne podpira spreminjanja te nastavitve za posamezen zemljevid."
+        },
         "mower_not_found": {
             "message": "Nobena kosilnica TerraMow ne ustreza cilju."
         },

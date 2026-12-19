@@ -244,6 +244,9 @@
             },
             "schedule_sunday": {
                 "name": "Programma di taglio - domenica"
+            },
+            "thorough_corner_cutting": {
+                "name": "Taglio accurato degli angoli"
             }
         },
         "camera": {
@@ -307,6 +310,14 @@
                     "main_direction_mode_multiple": "Doppio",
                     "main_direction_mode_auto_rotate": "Auto–rotante"
                 }
+            },
+            "high_grass_edge_trim_mode": {
+                "name": "Rifinitura dei bordi nell'erba alta",
+                "state": {
+                    "disabled": "Disattivato",
+                    "standard": "Standard",
+                    "enhanced": "Potenziato"
+                }
             }
         },
         "number": {
@@ -334,6 +345,30 @@
         }
     },
     "exceptions": {
+        "map_edit_busy": {
+            "message": "TerraMow sta ancora confermando la modifica precedente dell'impostazione della mappa."
+        },
+        "map_edit_failed": {
+            "message": "Il rasaerba ha rifiutato la modifica dell'impostazione della mappa (codice {code})."
+        },
+        "map_edit_invalid_option": {
+            "message": "Modalità di rifinitura dei bordi nell'erba alta sconosciuta: {option}"
+        },
+        "map_edit_no_map": {
+            "message": "Nessuna mappa attuale disponibile da modificare."
+        },
+        "map_edit_no_reply": {
+            "message": "Il rasaerba non ha risposto alla modifica dell'impostazione della mappa."
+        },
+        "map_edit_not_applied": {
+            "message": "La mappa mostra ancora l'impostazione precedente dopo la modifica (codice {code})."
+        },
+        "map_edit_not_confirmed": {
+            "message": "Il rasaerba non ha inviato una mappa aggiornata a conferma della modifica (codice {code})."
+        },
+        "map_edit_unsupported": {
+            "message": "Il firmware di questo rasaerba non consente di modificare questa impostazione per mappa."
+        },
         "mower_not_found": {
             "message": "Nessun rasaerba TerraMow corrisponde alla destinazione."
         },
