@@ -244,6 +244,9 @@
             },
             "schedule_sunday": {
                 "name": "Klippeplan - søndag"
+            },
+            "thorough_corner_cutting": {
+                "name": "Grundig hjørneklipning"
             }
         },
         "camera": {
@@ -307,6 +310,14 @@
                     "main_direction_mode_multiple": "Dobbelt",
                     "main_direction_mode_auto_rotate": "Auto–roterende"
                 }
+            },
+            "high_grass_edge_trim_mode": {
+                "name": "Kanttrimning i højt græs",
+                "state": {
+                    "disabled": "Deaktiveret",
+                    "standard": "Standard",
+                    "enhanced": "Forstærket"
+                }
             }
         },
         "number": {
@@ -334,6 +345,30 @@
         }
     },
     "exceptions": {
+        "map_edit_busy": {
+            "message": "TerraMow bekræfter stadig den forrige ændring af kortindstillingen."
+        },
+        "map_edit_failed": {
+            "message": "Græsslåmaskinen afviste ændringen af kortindstillingen (kode {code})."
+        },
+        "map_edit_invalid_option": {
+            "message": "Ukendt tilstand for kanttrimning i højt græs: {option}"
+        },
+        "map_edit_no_map": {
+            "message": "Der er intet aktuelt kort at ændre."
+        },
+        "map_edit_no_reply": {
+            "message": "Græsslåmaskinen svarede ikke på ændringen af kortindstillingen."
+        },
+        "map_edit_not_applied": {
+            "message": "Kortet viser stadig den forrige indstilling efter ændringen (kode {code})."
+        },
+        "map_edit_not_confirmed": {
+            "message": "Græsslåmaskinen sendte intet opdateret kort til at bekræfte ændringen (kode {code})."
+        },
+        "map_edit_unsupported": {
+            "message": "Græsslåmaskinens firmware understøtter ikke ændring af denne indstilling pr. kort."
+        },
         "mower_not_found": {
             "message": "Ingen TerraMow-græsslåmaskine matcher målet."
         },

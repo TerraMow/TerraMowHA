@@ -244,6 +244,9 @@
             },
             "schedule_sunday": {
                 "name": "Plán kosenia - nedeľa"
+            },
+            "thorough_corner_cutting": {
+                "name": "Dôkladné kosenie rohov"
             }
         },
         "camera": {
@@ -307,6 +310,14 @@
                     "main_direction_mode_multiple": "Dvojitý",
                     "main_direction_mode_auto_rotate": "Automaticky sa otáčajúci"
                 }
+            },
+            "high_grass_edge_trim_mode": {
+                "name": "Orezávanie okrajov vo vysokej tráve",
+                "state": {
+                    "disabled": "Vypnuté",
+                    "standard": "Štandardný",
+                    "enhanced": "Zosilnený"
+                }
             }
         },
         "number": {
@@ -334,6 +345,30 @@
         }
     },
     "exceptions": {
+        "map_edit_busy": {
+            "message": "TerraMow ešte potvrdzuje predchádzajúcu zmenu nastavenia mapy."
+        },
+        "map_edit_failed": {
+            "message": "Kosačka zmenu nastavenia mapy odmietla (kód {code})."
+        },
+        "map_edit_invalid_option": {
+            "message": "Neznámy režim orezávania okrajov vo vysokej tráve: {option}"
+        },
+        "map_edit_no_map": {
+            "message": "Nie je k dispozícii žiadna aktuálna mapa na zmenu."
+        },
+        "map_edit_no_reply": {
+            "message": "Kosačka na zmenu nastavenia mapy neodpovedala."
+        },
+        "map_edit_not_applied": {
+            "message": "Mapa po zmene stále zobrazuje predchádzajúce nastavenie (kód {code})."
+        },
+        "map_edit_not_confirmed": {
+            "message": "Kosačka neposlala aktualizovanú mapu na potvrdenie zmeny (kód {code})."
+        },
+        "map_edit_unsupported": {
+            "message": "Firmvér tejto kosačky nepodporuje zmenu tohto nastavenia pre jednotlivé mapy."
+        },
         "mower_not_found": {
             "message": "Cieľu nezodpovedá žiadna kosačka TerraMow."
         },

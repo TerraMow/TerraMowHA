@@ -244,6 +244,9 @@
             },
             "schedule_sunday": {
                 "name": "Maaischema - zondag"
+            },
+            "thorough_corner_cutting": {
+                "name": "Grondig hoeken maaien"
             }
         },
         "camera": {
@@ -307,6 +310,14 @@
                     "main_direction_mode_multiple": "Dubbel",
                     "main_direction_mode_auto_rotate": "Automatisch roterend"
                 }
+            },
+            "high_grass_edge_trim_mode": {
+                "name": "Randen trimmen in hoog gras",
+                "state": {
+                    "disabled": "Uit",
+                    "standard": "Standaard",
+                    "enhanced": "Versterkt"
+                }
             }
         },
         "number": {
@@ -334,6 +345,30 @@
         }
     },
     "exceptions": {
+        "map_edit_busy": {
+            "message": "TerraMow bevestigt nog de vorige wijziging van de kaartinstelling."
+        },
+        "map_edit_failed": {
+            "message": "De grasmaaier heeft de wijziging van de kaartinstelling geweigerd (code {code})."
+        },
+        "map_edit_invalid_option": {
+            "message": "Onbekende modus voor randen trimmen in hoog gras: {option}"
+        },
+        "map_edit_no_map": {
+            "message": "Er is geen huidige kaart beschikbaar om te wijzigen."
+        },
+        "map_edit_no_reply": {
+            "message": "De grasmaaier heeft niet gereageerd op de wijziging van de kaartinstelling."
+        },
+        "map_edit_not_applied": {
+            "message": "De kaart toont na de wijziging nog steeds de vorige instelling (code {code})."
+        },
+        "map_edit_not_confirmed": {
+            "message": "De grasmaaier heeft geen bijgewerkte kaart gestuurd om de wijziging te bevestigen (code {code})."
+        },
+        "map_edit_unsupported": {
+            "message": "De firmware van deze grasmaaier ondersteunt het wijzigen van deze instelling per kaart niet."
+        },
         "mower_not_found": {
             "message": "Geen TerraMow-grasmaaier komt overeen met het doel."
         },

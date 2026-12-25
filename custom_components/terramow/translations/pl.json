@@ -244,6 +244,9 @@
             },
             "schedule_sunday": {
                 "name": "Harmonogram koszenia - niedziela"
+            },
+            "thorough_corner_cutting": {
+                "name": "Dokładne koszenie narożników"
             }
         },
         "camera": {
@@ -307,6 +310,14 @@
                     "main_direction_mode_multiple": "Podwójny",
                     "main_direction_mode_auto_rotate": "Automatycznie obracający się"
                 }
+            },
+            "high_grass_edge_trim_mode": {
+                "name": "Przycinanie krawędzi w wysokiej trawie",
+                "state": {
+                    "disabled": "Wyłączone",
+                    "standard": "Standardowy",
+                    "enhanced": "Wzmocniony"
+                }
             }
         },
         "number": {
@@ -334,6 +345,30 @@
         }
     },
     "exceptions": {
+        "map_edit_busy": {
+            "message": "TerraMow wciąż potwierdza poprzednią zmianę ustawienia mapy."
+        },
+        "map_edit_failed": {
+            "message": "Kosiarka odrzuciła zmianę ustawienia mapy (kod {code})."
+        },
+        "map_edit_invalid_option": {
+            "message": "Nieznany tryb przycinania krawędzi w wysokiej trawie: {option}"
+        },
+        "map_edit_no_map": {
+            "message": "Brak bieżącej mapy do zmiany."
+        },
+        "map_edit_no_reply": {
+            "message": "Kosiarka nie odpowiedziała na zmianę ustawienia mapy."
+        },
+        "map_edit_not_applied": {
+            "message": "Po zmianie mapa nadal pokazuje poprzednie ustawienie (kod {code})."
+        },
+        "map_edit_not_confirmed": {
+            "message": "Kosiarka nie wysłała zaktualizowanej mapy potwierdzającej zmianę (kod {code})."
+        },
+        "map_edit_unsupported": {
+            "message": "Oprogramowanie tej kosiarki nie obsługuje zmiany tego ustawienia dla poszczególnych map."
+        },
         "mower_not_found": {
             "message": "Żadna kosiarka TerraMow nie pasuje do celu."
         },

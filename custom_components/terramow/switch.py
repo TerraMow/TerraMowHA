@@ -11,6 +11,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import DOMAIN, TerraMowBasicData
+from .map_settings import TerraMowThoroughCornerCuttingSwitch
 from .schedule import WEEK_DAYS
 
 
@@ -24,6 +25,7 @@ async def async_setup_entry(
     async_add_entities(
         [TerraMowScheduleSwitch(basic_data, hass)]
         + [TerraMowWeekdayScheduleSwitch(basic_data, hass, day) for day in WEEK_DAYS]
+        + [TerraMowThoroughCornerCuttingSwitch(basic_data, hass)]
     )
 
 

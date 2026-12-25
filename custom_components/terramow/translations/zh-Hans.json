@@ -244,6 +244,9 @@
             },
             "schedule_sunday": {
                 "name": "周日修剪计划"
+            },
+            "thorough_corner_cutting": {
+                "name": "彻底切角"
             }
         },
         "camera": {
@@ -307,6 +310,14 @@
                     "main_direction_mode_multiple": "双方向",
                     "main_direction_mode_auto_rotate": "自动旋转方向"
                 }
+            },
+            "high_grass_edge_trim_mode": {
+                "name": "高草沿边修剪",
+                "state": {
+                    "disabled": "关闭",
+                    "standard": "标准",
+                    "enhanced": "增强"
+                }
             }
         },
         "number": {
@@ -334,6 +345,30 @@
         }
     },
     "exceptions": {
+        "map_edit_busy": {
+            "message": "TerraMow 仍在确认上一次地图设置修改。"
+        },
+        "map_edit_failed": {
+            "message": "割草机拒绝了地图设置修改（代码 {code}）。"
+        },
+        "map_edit_invalid_option": {
+            "message": "未知的高草沿边修剪模式：{option}"
+        },
+        "map_edit_no_map": {
+            "message": "当前没有可修改的地图。"
+        },
+        "map_edit_no_reply": {
+            "message": "割草机未响应地图设置修改。"
+        },
+        "map_edit_not_applied": {
+            "message": "修改后地图仍显示之前的设置（代码 {code}）。"
+        },
+        "map_edit_not_confirmed": {
+            "message": "割草机未发送更新后的地图来确认修改（代码 {code}）。"
+        },
+        "map_edit_unsupported": {
+            "message": "此割草机的固件不支持按地图修改此设置。"
+        },
         "mower_not_found": {
             "message": "没有与目标匹配的 TerraMow 割草机。"
         },

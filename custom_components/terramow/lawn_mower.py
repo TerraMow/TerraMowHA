@@ -47,6 +47,7 @@ from .const import (
 )
 from .feedback import TerraMowFeedback
 from .issues import async_update_compatibility_issue, async_update_maintenance_issue
+from .map_settings import MapEditor
 from .mqtt_connection import MqttConnection
 from .schedule import TerraMowSchedule
 from .wear_forecast import WearForecastHistory
@@ -345,6 +346,8 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
         self.back_to_station_reason = BackToStationReason.BACK_TO_STATION_REASON_NONE
         self.feedback = TerraMowFeedback(self)
         self.schedule = TerraMowSchedule(self)
+        # DP120 map edits (map-level mowing settings).
+        self.map_editor = MapEditor(self)
         # 两个预测实体共享观察记录；实体禁用后设备采样仍继续。
         self.wear_history = WearForecastHistory(hass, basic_data.stable_id)
         self.wear_forecast_signal = f"terramow_{basic_data.stable_id}_wear_forecast"
@@ -493,6 +496,7 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
     def register_all_callbacks(self):
         """Register all callbacks for data points."""
         self.feedback.register_callbacks()
+        self.map_editor.register_callbacks()
         self.register_callback(107, self.on_mission_status)
         self.register_callback(155, self.on_global_params)
         self.register_callback(117, self.on_map_status)
@@ -1099,7 +1103,7 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
         if callbacks:
             _LOGGER.debug("Calling %d callbacks for dp_id %d", len(callbacks), dp_id)
             for callback in tuple(callbacks):
-                if dp_id in (114, 115, 122, 123):
+                if dp_id in (114, 115, 120, 122, 123):
                     self.hass.add_job(callback, payload, bool(msg.retain))
                 else:
                     self.hass.add_job(callback, payload)
@@ -1215,6 +1219,8 @@ class TerraMowLawnMowerEntity(LawnMowerEntity):
             "clean_info": self._get_map_field(map_data, "clean_info", "cleanInfo"),
             "total_area": self._get_map_field(map_data, "total_area", "totalArea"),
             "sub_regions": self._get_map_field(map_data, "sub_regions", "subRegions"),
+            # Map-level mowing settings (DP120), as in the legacy map topic.
+            "mow_param": self._get_map_field(map_data, "mow_param", "mowParam"),
         }
         for key, value in mapped.items():
             if value is not None:

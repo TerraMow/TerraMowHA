@@ -244,6 +244,9 @@
             },
             "schedule_sunday": {
                 "name": "Klippningsschema - söndag"
+            },
+            "thorough_corner_cutting": {
+                "name": "Grundlig hörnklippning"
             }
         },
         "camera": {
@@ -307,6 +310,14 @@
                     "main_direction_mode_multiple": "Dubbel",
                     "main_direction_mode_auto_rotate": "Självroterande"
                 }
+            },
+            "high_grass_edge_trim_mode": {
+                "name": "Kanttrimning i högt gräs",
+                "state": {
+                    "disabled": "Av",
+                    "standard": "Standard",
+                    "enhanced": "Förstärkt"
+                }
             }
         },
         "number": {
@@ -334,6 +345,30 @@
         }
     },
     "exceptions": {
+        "map_edit_busy": {
+            "message": "TerraMow bekräftar fortfarande den föregående ändringen av kartinställningen."
+        },
+        "map_edit_failed": {
+            "message": "Gräsklipparen avvisade ändringen av kartinställningen (kod {code})."
+        },
+        "map_edit_invalid_option": {
+            "message": "Okänt läge för kanttrimning i högt gräs: {option}"
+        },
+        "map_edit_no_map": {
+            "message": "Det finns ingen aktuell karta att ändra."
+        },
+        "map_edit_no_reply": {
+            "message": "Gräsklipparen svarade inte på ändringen av kartinställningen."
+        },
+        "map_edit_not_applied": {
+            "message": "Kartan visar fortfarande den tidigare inställningen efter ändringen (kod {code})."
+        },
+        "map_edit_not_confirmed": {
+            "message": "Gräsklipparen skickade ingen uppdaterad karta som bekräftar ändringen (kod {code})."
+        },
+        "map_edit_unsupported": {
+            "message": "Gräsklipparens firmware stöder inte ändring av den här inställningen per karta."
+        },
         "mower_not_found": {
             "message": "Ingen TerraMow-gräsklippare matchar målet."
         },

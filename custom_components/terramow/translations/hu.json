@@ -244,6 +244,9 @@
             },
             "schedule_sunday": {
                 "name": "Nyírási ütemterv - vasárnap"
+            },
+            "thorough_corner_cutting": {
+                "name": "Alapos saroknyírás"
             }
         },
         "camera": {
@@ -307,6 +310,14 @@
                     "main_direction_mode_multiple": "Kettős",
                     "main_direction_mode_auto_rotate": "Automatikusan forgó"
                 }
+            },
+            "high_grass_edge_trim_mode": {
+                "name": "Szegélynyírás magas fűben",
+                "state": {
+                    "disabled": "Kikapcsolva",
+                    "standard": "Normál",
+                    "enhanced": "Fokozott"
+                }
             }
         },
         "number": {
@@ -334,6 +345,30 @@
         }
     },
     "exceptions": {
+        "map_edit_busy": {
+            "message": "A TerraMow még az előző térképbeállítás-módosítást erősíti meg."
+        },
+        "map_edit_failed": {
+            "message": "A fűnyíró elutasította a térképbeállítás módosítását (kód: {code})."
+        },
+        "map_edit_invalid_option": {
+            "message": "Ismeretlen magasfű-szegélynyírási mód: {option}"
+        },
+        "map_edit_no_map": {
+            "message": "Nincs módosítható aktuális térkép."
+        },
+        "map_edit_no_reply": {
+            "message": "A fűnyíró nem válaszolt a térképbeállítás módosítására."
+        },
+        "map_edit_not_applied": {
+            "message": "A térkép a módosítás után is az előző beállítást mutatja (kód: {code})."
+        },
+        "map_edit_not_confirmed": {
+            "message": "A fűnyíró nem küldött frissített térképet a módosítás megerősítésére (kód: {code})."
+        },
+        "map_edit_unsupported": {
+            "message": "A fűnyíró firmware-e nem támogatja ennek a beállításnak a térképenkénti módosítását."
+        },
         "mower_not_found": {
             "message": "Egyetlen TerraMow fűnyíró sem felel meg a célnak."
         },

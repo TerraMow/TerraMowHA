@@ -244,6 +244,9 @@
             },
             "schedule_sunday": {
                 "name": "Plán sečení - neděle"
+            },
+            "thorough_corner_cutting": {
+                "name": "Důkladné sečení rohů"
             }
         },
         "camera": {
@@ -307,6 +310,14 @@
                     "main_direction_mode_multiple": "Dvojitý",
                     "main_direction_mode_auto_rotate": "Automatické otáčení"
                 }
+            },
+            "high_grass_edge_trim_mode": {
+                "name": "Ořez okrajů ve vysoké trávě",
+                "state": {
+                    "disabled": "Vypnuto",
+                    "standard": "Standardní",
+                    "enhanced": "Rozšířený"
+                }
             }
         },
         "number": {
@@ -334,6 +345,30 @@
         }
     },
     "exceptions": {
+        "map_edit_busy": {
+            "message": "TerraMow ještě potvrzuje předchozí změnu nastavení mapy."
+        },
+        "map_edit_failed": {
+            "message": "Sekačka změnu nastavení mapy odmítla (kód {code})."
+        },
+        "map_edit_invalid_option": {
+            "message": "Neznámý režim ořezu okrajů ve vysoké trávě: {option}"
+        },
+        "map_edit_no_map": {
+            "message": "Není k dispozici žádná aktuální mapa ke změně."
+        },
+        "map_edit_no_reply": {
+            "message": "Sekačka na změnu nastavení mapy neodpověděla."
+        },
+        "map_edit_not_applied": {
+            "message": "Mapa po změně stále ukazuje předchozí nastavení (kód {code})."
+        },
+        "map_edit_not_confirmed": {
+            "message": "Sekačka neposlala aktualizovanou mapu k potvrzení změny (kód {code})."
+        },
+        "map_edit_unsupported": {
+            "message": "Firmware této sekačky nepodporuje změnu tohoto nastavení pro jednotlivé mapy."
+        },
         "mower_not_found": {
             "message": "Cíli neodpovídá žádná sekačka TerraMow."
         },
