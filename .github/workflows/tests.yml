@@ -23,7 +23,8 @@ jobs:
           - home_assistant: "2026.7.2"
             python: "3.14"
             pytest_plugin: "0.13.346"
-            extra_requirement: ""
+            # 固定已验证的蓝牙依赖，避免测试插件引用被新版移除的接口。
+            extra_requirement: "habluetooth==9.0.0"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b
